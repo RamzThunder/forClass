@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="aanah:version" content="2.4.1">
+<meta name="aanah:version" content="2.5.0">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>OMR 서술형 채점 도구 템플릿</title>
 <style>
@@ -553,11 +553,18 @@ textarea{min-height:72px;resize:vertical}
 .mobileNavCenter{
   min-width:0;
   flex:1 1 auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
   border:1px solid var(--line);
   border-radius:8px;
   background:#f8fafc;
   padding:7px 10px;
 }
+.mobileNavText{min-width:0;flex:1 1 auto}
+.mobileNavScore{flex:0 0 auto;font-size:17px;font-weight:950;color:var(--accent);white-space:nowrap}
+.mobileNavScore:empty{display:none}
+.mobileNavDone{display:none}
 .mobileNavPage{
   font-size:14px;
   font-weight:950;
@@ -887,6 +894,59 @@ textarea{min-height:72px;resize:vertical}
   body.pdfLoaded .mobileNavFlag{padding:0 10px}
   body.pdfLoaded .mobileNavPage{font-size:13px}
   body.pdfLoaded .mobileNavStudent{font-size:11px}
+  body.pdfLoaded .toast{bottom:calc(96px + env(safe-area-inset-bottom));max-width:calc(100% - 24px)}
+  body.pdfLoaded .mobileTopMenuWide{grid-column:1/-1}
+
+  /* 폰 세로 간단 채점: 채점에 필요한 것만 남긴다. 메뉴 → 전체 도구 보기로 원래 화면을 펼친다. */
+  body.pdfLoaded:not(.phoneFullTools) #externalScoreEditor,
+  body.pdfLoaded:not(.phoneFullTools) #autoAssistPanel,
+  body.pdfLoaded:not(.phoneFullTools) #unwrittenOcrPanel,
+  body.pdfLoaded:not(.phoneFullTools) #reviewAssistPanel,
+  body.pdfLoaded:not(.phoneFullTools) #discussionPanel,
+  body.pdfLoaded:not(.phoneFullTools) #rubricPanel > .panelHead,
+  body.pdfLoaded:not(.phoneFullTools) #rubricPanel .subExampleAnswerInput,
+  body.pdfLoaded:not(.phoneFullTools) #rubricPanel .subAddRubricBtn,
+  body.pdfLoaded:not(.phoneFullTools) #rubricPanel .rubricAddFooter,
+  body.pdfLoaded:not(.phoneFullTools) #rubricPanel .criterionEditBtn,
+  body.pdfLoaded:not(.phoneFullTools) #rubricPanel .subSourceCheckRow,
+  body.pdfLoaded:not(.phoneFullTools) #rubricPanel .keywordBox.reject:has(.keywordEmpty),
+  body.pdfLoaded:not(.phoneFullTools) #rubricPanel > .total,
+  body.pdfLoaded:not(.phoneFullTools) #markAllUnwrittenBtn,
+  body.pdfLoaded:not(.phoneFullTools) #completeNextBtn,
+  body.pdfLoaded:not(.phoneFullTools) .rubricActionRight,
+  body.pdfLoaded:not(.phoneFullTools) #shortcutHint,
+  body.pdfLoaded:not(.phoneFullTools) #mobileNextBtn{display:none!important}
+  body.pdfLoaded:not(.phoneFullTools) .side{gap:10px}
+  body.pdfLoaded:not(.phoneFullTools) #rubricPanel{padding:12px}
+  body.pdfLoaded:not(.phoneFullTools) #rubricPanel .subRubricTitle{gap:8px}
+  body.pdfLoaded:not(.phoneFullTools) #rubricPanel .subRubricLabel{font-size:15px}
+  body.pdfLoaded:not(.phoneFullTools) #rubricPanel .criterionHead{grid-template-columns:minmax(0,1fr)}
+  body.pdfLoaded:not(.phoneFullTools) #rubricPanel .criterionName{font-size:15px}
+  body.pdfLoaded:not(.phoneFullTools) #rubricPanel .keywordGrid{grid-template-columns:1fr;gap:6px}
+  body.pdfLoaded:not(.phoneFullTools) #rubricPanel .keywordBox{min-height:0;padding:7px}
+  body.pdfLoaded:not(.phoneFullTools) #rubricPanel .keywordChips{display:grid;gap:7px}
+  body.pdfLoaded:not(.phoneFullTools) #rubricPanel .keywordChip{width:100%;min-height:46px;padding:11px 12px;font-size:15px;line-height:1.45}
+  body.pdfLoaded:not(.phoneFullTools) .rubricActionBar{display:block}
+  body.pdfLoaded:not(.phoneFullTools) .rubricActionLeft{display:block}
+  body.pdfLoaded:not(.phoneFullTools) #completeBtn{width:100%;min-height:44px}
+  body.pdfLoaded:not(.phoneFullTools) .mobileNavDone{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 auto;
+    min-height:46px;
+    padding:0 14px;
+    border:1px solid var(--accent);
+    border-radius:8px;
+    background:var(--accent);
+    color:#fff;
+    font-size:15px;
+    font-weight:950;
+    white-space:nowrap;
+  }
+  body.pdfLoaded:not(.phoneFullTools) .mobileNavDone.done{background:#fff;color:var(--accent)}
+  body.pdfLoaded:not(.phoneFullTools) .mobileNavDone:disabled{opacity:.42}
+  body.pdfLoaded:not(.phoneFullTools) .mobileNavFlag{padding:0 10px}
 }
 </style>
 </head>
@@ -897,7 +957,7 @@ textarea{min-height:72px;resize:vertical}
       <div class="titleCluster">
         <a class="backBtn" href="index.html" aria-label="도구 목록으로 돌아가기" title="도구 목록으로 돌아가기">‹</a>
         <div class="titleMain">
-          <div class="titleLine"><h1 id="appTitleText">OMR 서술형 채점 도구 템플릿</h1><span class="appVersion" id="appVersionText">v2.4.1</span><a class="demoBadge hidden" id="demoBadge" href="omr-grader.html" title="체험을 끝내고 실제 채점 화면으로 갑니다. 체험에서 한 채점은 남지 않습니다.">체험 모드 · 나가기</a></div>
+          <div class="titleLine"><h1 id="appTitleText">OMR 서술형 채점 도구 템플릿</h1><span class="appVersion" id="appVersionText">v2.5.0</span><a class="demoBadge hidden" id="demoBadge" href="omr-grader.html" title="체험을 끝내고 실제 채점 화면으로 갑니다. 체험에서 한 채점은 남지 않습니다.">체험 모드 · 나가기</a></div>
           <div class="meta" id="fileMeta">PDF를 불러오면 문항별 답란 영역만 크게 표시됩니다.</div>
         </div>
       </div>
@@ -1120,7 +1180,7 @@ textarea{min-height:72px;resize:vertical}
       <div class="statusLine" id="reviewAssistQuickStatus">루브릭 선택 중복을 검사합니다.</div>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="rubricPanel">
       <div class="panelHead">
         <h2 class="panelTitle">루브릭</h2>
         <div class="compactBtns">
@@ -1148,7 +1208,7 @@ textarea{min-height:72px;resize:vertical}
       </div>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="discussionPanel">
       <div class="panelHead">
         <h2 class="panelTitle">논의 필요 학생</h2>
       </div>
@@ -1178,11 +1238,15 @@ textarea{min-height:72px;resize:vertical}
 <nav class="mobileScanNav" id="mobileScanNav" aria-label="모바일 채점 이동">
   <button class="mobileNavBtn" id="mobilePrevBtn" type="button" aria-label="이전 답안">‹</button>
   <div class="mobileNavCenter" aria-live="polite">
-    <div class="mobileNavPage" id="mobilePageText">PDF 대기 중</div>
-    <div class="mobileNavStudent" id="mobileStudentText">명렬을 적용하면 학생 정보가 표시됩니다.</div>
+    <div class="mobileNavText">
+      <div class="mobileNavPage" id="mobilePageText">PDF 대기 중</div>
+      <div class="mobileNavStudent" id="mobileStudentText">명렬을 적용하면 학생 정보가 표시됩니다.</div>
+    </div>
+    <strong class="mobileNavScore" id="mobileNavScore"></strong>
   </div>
   <button class="mobileNavFlag" id="mobileDiscussionBtn" type="button">논의</button>
   <button class="mobileNavBtn" id="mobileNextBtn" type="button" aria-label="다음 답안">›</button>
+  <button class="mobileNavDone" id="mobileCompleteNextBtn" type="button">완료 ▶</button>
 </nav>
 <div class="modalBackdrop hidden mobileTopMenuBackdrop" id="mobileTopMenu" role="dialog" aria-modal="true" aria-labelledby="mobileTopMenuTitle">
   <div class="modal mobileTopMenuModal">
@@ -1191,6 +1255,7 @@ textarea{min-height:72px;resize:vertical}
       <button class="btn mini" id="closeMobileTopMenuBtn" type="button">닫기</button>
     </div>
     <div class="mobileTopMenuBody">
+      <button class="btn mobileTopMenuWide" type="button" data-mobile-top-action="phoneTools" id="phoneToolsToggleBtn">전체 도구 보기</button>
       <button class="btn" type="button" data-mobile-top-action="calibrate">영역 지정</button>
       <button class="btn" type="button" data-mobile-top-action="studentCrop">학생 영역</button>
       <button class="btn" type="button" data-mobile-top-action="fullPage">전체 답안</button>
@@ -1926,6 +1991,7 @@ const els = {
   sourceHighlightModal:$("sourceHighlightModal"), sourceHighlightModalBody:$("sourceHighlightModalBody"), closeSourceHighlightModalBtn:$("closeSourceHighlightModalBtn")
   ,mobileScanNav:$("mobileScanNav"), mobilePrevBtn:$("mobilePrevBtn"), mobileNextBtn:$("mobileNextBtn"),
   mobileDiscussionBtn:$("mobileDiscussionBtn"), mobilePageText:$("mobilePageText"), mobileStudentText:$("mobileStudentText"),
+  mobileNavScore:$("mobileNavScore"), mobileCompleteNextBtn:$("mobileCompleteNextBtn"), phoneToolsToggleBtn:$("phoneToolsToggleBtn"),
   mobileTopMenuBtn:$("mobileTopMenuBtn"), mobileTopMenu:$("mobileTopMenu"), closeMobileTopMenuBtn:$("closeMobileTopMenuBtn")
 };
 let draggedKeywordChip = null;
@@ -3099,6 +3165,24 @@ function bindSidebarResize(){
 
 function sidebarWidth(){
   return Number(getComputedStyle(document.documentElement).getPropertyValue("--side-width").replace("px","")) || 460;
+}
+
+const PHONE_FULL_TOOLS_KEY = "publicOmrEssayGraderPhoneFullTools.v1";
+
+// 폰 세로 화면은 기본으로 간단 채점(채점에 필요한 것만)으로 보여 주고, 메뉴에서 전체 도구를 펼칠 수 있다.
+function setPhoneFullTools(on, options={}){
+  document.body.classList.toggle("phoneFullTools", on);
+  if(els.phoneToolsToggleBtn) els.phoneToolsToggleBtn.textContent = on ? "간단 채점으로 보기" : "전체 도구 보기";
+  if(options.persist !== false){
+    try{ localStorage.setItem(PHONE_FULL_TOOLS_KEY, on ? "1" : "0"); }catch{}
+    showToast(on ? "전체 도구를 펼쳤어요. 메뉴에서 다시 간단 채점으로 돌아갈 수 있어요." : "간단 채점 화면이에요. 문구를 눌러 점수를 주고 「완료 ▶」로 넘어가세요.", 3200);
+  }
+}
+
+function loadPhoneFullTools(){
+  let on = false;
+  try{ on = localStorage.getItem(PHONE_FULL_TOOLS_KEY) === "1"; }catch{}
+  setPhoneFullTools(on, {persist:false});
 }
 
 function isMobilePortraitGradingLayout(){
@@ -4702,6 +4786,12 @@ function updateMobileScanNav(scoped=scopedPages(), scopedIndex=scoped.indexOf(fi
   els.mobileDiscussionBtn.disabled = !state.pdf;
   els.mobileDiscussionBtn.classList.toggle("on", flagged);
   els.mobileDiscussionBtn.textContent = flagged ? "논의중" : "논의";
+  if(els.mobileCompleteNextBtn){
+    const completed = Boolean(currentQuestionRecord()?.completed);
+    els.mobileCompleteNextBtn.disabled = !state.pdf;
+    els.mobileCompleteNextBtn.classList.toggle("done", completed);
+    els.mobileCompleteNextBtn.textContent = completed ? "다음 ▶" : "완료 ▶";
+  }
 }
 
 function loadRecordIntoForm(){
@@ -5919,6 +6009,7 @@ function updateTotal(){
   }
   const current = Math.max(0, Object.values(totals).reduce((sum, value) => sum + value, 0));
   els.totalScore.innerHTML = scoreFractionHtml(current, questionMaxScore());
+  if(els.mobileNavScore) els.mobileNavScore.innerHTML = state.pdf ? scoreFractionHtml(current, questionMaxScore()) : "";
 }
 
 function updateProgress(){
@@ -11784,6 +11875,11 @@ els.mobileTopMenu?.addEventListener("click", evt => {
   }
   const actionBtn = evt.target.closest("[data-mobile-top-action]");
   if(!actionBtn) return;
+  if(actionBtn.dataset.mobileTopAction === "phoneTools"){
+    els.mobileTopMenu.classList.add("hidden");
+    setPhoneFullTools(!document.body.classList.contains("phoneFullTools"));
+    return;
+  }
   const targets = {
     calibrate:els.calibrateBtn,
     studentCrop:els.studentCropBtn,
@@ -12241,6 +12337,13 @@ els.incompleteOnlyBtn.addEventListener("click", toggleIncompleteOnly);
 els.clearKeywordFilterBtn.addEventListener("click", clearKeywordFilter);
 els.markAllUnwrittenBtn.addEventListener("click", markAllSubsUnwritten);
 els.completeNextBtn.addEventListener("click", completeAndAdvance);
+els.mobileCompleteNextBtn?.addEventListener("click", async () => {
+  const before = state.page;
+  await completeAndAdvance();
+  if(state.pdf && state.page === before && currentQuestionRecord()?.completed){
+    showToast("마지막 답안이에요. 채점 완료로 표시했어요.");
+  }
+});
 els.mobilePrevBtn.addEventListener("click", () => goScoped(-1));
 els.mobileNextBtn.addEventListener("click", () => goScoped(1));
 els.mobileDiscussionBtn.addEventListener("click", toggleDiscussionFlag);
@@ -13599,6 +13702,7 @@ async function startDemo(){
 }
 
 loadSidebarWidth();
+loadPhoneFullTools();
 loadSavedState();
 setupDemoChrome();
 setupDrive();
