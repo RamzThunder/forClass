@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="aanah:version" content="2.4.0">
+<meta name="aanah:version" content="2.4.1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>OMR 서술형 채점 도구 템플릿</title>
 <style>
@@ -48,6 +48,7 @@ h1{margin:0;font-size:20px;line-height:1.25}
 .appVersion{flex:0 0 auto;color:var(--muted);font-size:11px;font-weight:800}
 .demoBadge{flex:0 0 auto;align-self:center;border:1px solid var(--accent);border-radius:999px;background:#e9f4f8;color:var(--accent);padding:2px 9px;font-size:11px;font-weight:800;line-height:1.5;text-decoration:none;white-space:nowrap}
 .demoBadge:hover{background:var(--accent);color:#fff}
+.demoMobileBadge{display:none}
 .meta,.statusLine{color:var(--muted);font-size:12px;line-height:1.45}
 .actions,.compactBtns{display:flex;flex-wrap:wrap;gap:8px}
 .actions{justify-content:flex-end}
@@ -872,6 +873,15 @@ textarea{min-height:72px;resize:vertical}
     font-size:13px;
     box-shadow:0 8px 22px rgba(23,32,51,.14);
   }
+  body.pdfLoaded .demoMobileBadge:not(.hidden){
+    position:absolute;
+    top:12px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:10;
+    display:inline-flex;
+    box-shadow:0 8px 22px rgba(23,32,51,.14);
+  }
   body.pdfLoaded .mobileScanNav{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));gap:6px;padding:8px}
   body.pdfLoaded .mobileNavBtn{width:48px;min-height:46px}
   body.pdfLoaded .mobileNavFlag{padding:0 10px}
@@ -887,7 +897,7 @@ textarea{min-height:72px;resize:vertical}
       <div class="titleCluster">
         <a class="backBtn" href="index.html" aria-label="도구 목록으로 돌아가기" title="도구 목록으로 돌아가기">‹</a>
         <div class="titleMain">
-          <div class="titleLine"><h1 id="appTitleText">OMR 서술형 채점 도구 템플릿</h1><span class="appVersion" id="appVersionText">v2.4.0</span><a class="demoBadge hidden" id="demoBadge" href="omr-grader.html" title="체험을 끝내고 실제 채점 화면으로 갑니다. 체험에서 한 채점은 남지 않습니다.">체험 모드 · 나가기</a></div>
+          <div class="titleLine"><h1 id="appTitleText">OMR 서술형 채점 도구 템플릿</h1><span class="appVersion" id="appVersionText">v2.4.1</span><a class="demoBadge hidden" id="demoBadge" href="omr-grader.html" title="체험을 끝내고 실제 채점 화면으로 갑니다. 체험에서 한 채점은 남지 않습니다.">체험 모드 · 나가기</a></div>
           <div class="meta" id="fileMeta">PDF를 불러오면 문항별 답란 영역만 크게 표시됩니다.</div>
         </div>
       </div>
@@ -973,6 +983,7 @@ textarea{min-height:72px;resize:vertical}
     <section class="stage">
       <div class="canvasShell" id="canvasShell">
         <button class="btn mini mobileTopMenuBtn" id="mobileTopMenuBtn" type="button">메뉴</button>
+        <a class="demoBadge demoMobileBadge hidden" id="demoMobileBadge" href="omr-grader.html" title="체험을 끝내고 실제 채점 화면으로 갑니다. 체험에서 한 채점은 남지 않습니다.">체험 모드 · 나가기</a>
         <button class="btn mini examCaptureBtn" id="examCaptureBtn" type="button">시험문제</button>
         <button class="btn mini floatingRubricWindowBtn" id="floatingRubricWindowBtn" type="button">루브릭 창</button>
         <div class="answerZoomControls" id="answerZoomControls" aria-label="답안 확대/축소">
@@ -13538,7 +13549,7 @@ function setupDrive(){
 function setupDemoChrome(){
   if(!DEMO) return;
   applyAppTitle();
-  $("demoBadge")?.classList.remove("hidden");
+  [$("demoBadge"), $("demoMobileBadge")].forEach(el => el?.classList.remove("hidden"));
   // 체험 기록이 실제 드라이브에 올라가지 않도록 로그인 길을 막는다.
   [$("driveBtn"), document.querySelector('[data-mobile-top-action="drive"]')].forEach(el => el?.classList.add("hidden"));
   if(window.GoogleDriveSync){
