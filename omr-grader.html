@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="aanah:version" content="2.3.5">
+<meta name="aanah:version" content="2.4.0">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>OMR 서술형 채점 도구 템플릿</title>
 <style>
@@ -46,6 +46,8 @@ button{cursor:pointer}
 h1{margin:0;font-size:20px;line-height:1.25}
 .titleLine{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;min-width:0}
 .appVersion{flex:0 0 auto;color:var(--muted);font-size:11px;font-weight:800}
+.demoBadge{flex:0 0 auto;align-self:center;border:1px solid var(--accent);border-radius:999px;background:#e9f4f8;color:var(--accent);padding:2px 9px;font-size:11px;font-weight:800;line-height:1.5;text-decoration:none;white-space:nowrap}
+.demoBadge:hover{background:var(--accent);color:#fff}
 .meta,.statusLine{color:var(--muted);font-size:12px;line-height:1.45}
 .actions,.compactBtns{display:flex;flex-wrap:wrap;gap:8px}
 .actions{justify-content:flex-end}
@@ -885,7 +887,7 @@ textarea{min-height:72px;resize:vertical}
       <div class="titleCluster">
         <a class="backBtn" href="index.html" aria-label="도구 목록으로 돌아가기" title="도구 목록으로 돌아가기">‹</a>
         <div class="titleMain">
-          <div class="titleLine"><h1 id="appTitleText">OMR 서술형 채점 도구 템플릿</h1><span class="appVersion" id="appVersionText">v2.3.5</span></div>
+          <div class="titleLine"><h1 id="appTitleText">OMR 서술형 채점 도구 템플릿</h1><span class="appVersion" id="appVersionText">v2.4.0</span><a class="demoBadge hidden" id="demoBadge" href="omr-grader.html" title="체험을 끝내고 실제 채점 화면으로 갑니다. 체험에서 한 채점은 남지 않습니다.">체험 모드 · 나가기</a></div>
           <div class="meta" id="fileMeta">PDF를 불러오면 문항별 답란 영역만 크게 표시됩니다.</div>
         </div>
       </div>
@@ -1747,6 +1749,34 @@ textarea{min-height:72px;resize:vertical}
   </div>
 </div>
 
+<script>
+// ---------- 체험 모드 (?demo) ----------
+// 연수용 체험 주소에서는 이 브라우저의 실제 채점 기록·공통 명렬·구글 로그인을 건드리지 않도록
+// 다른 스크립트가 읽기 전에 localStorage를 메모리 저장소로 바꾼다. 새로고침하면 처음 상태로 돌아간다.
+(function(){
+  let demo = false;
+  try{ demo = new URLSearchParams(location.search).has("demo"); }catch{}
+  window.OMR_DEMO = false;
+  if(!demo) return;
+  class MemoryStorage{
+    getItem(key){ return Object.prototype.hasOwnProperty.call(this, String(key)) ? this[String(key)] : null; }
+    setItem(key, value){ this[String(key)] = String(value); }
+    removeItem(key){ delete this[String(key)]; }
+    clear(){ Object.keys(this).forEach(key => delete this[key]); }
+    key(index){ return Object.keys(this)[index] ?? null; }
+    get length(){ return Object.keys(this).length; }
+  }
+  const memory = new MemoryStorage();
+  try{ Object.defineProperty(window, "localStorage", {configurable:true, enumerable:true, get:() => memory}); }catch{}
+  if(window.localStorage !== memory){
+    // 실제 기록을 덮어쓸 수 있으므로 체험 모드를 켜지 않고 일반 화면으로 보낸다.
+    alert("이 브라우저에서는 체험 모드를 열 수 없습니다. 일반 채점 화면으로 이동합니다.");
+    location.replace(location.pathname);
+    return;
+  }
+  window.OMR_DEMO = true;
+})();
+</script>
 <script src="shared-roster.js"></script>
 <script src="keyword-review.js"></script>
 <script src="google-drive-sync.js?v=2.0.0"></script>
@@ -1762,7 +1792,11 @@ const LEGACY_KEY = "publicOmrEssayGraderState.legacy";
 const SIDEBAR_WIDTH_KEY = "publicOmrEssayGraderSidebarWidth.v1";
 const MOBILE_VIEWER_HEIGHT_KEY = "publicOmrEssayGraderMobileViewerHeight.v1";
 const EXAM_CAPTURE_KEY = "publicOmrEssayGraderExamCapture.v1";
-const FILE_HANDLE_DB = "publicOmrEssayGraderFiles.v1";
+const DEMO = window.OMR_DEMO === true;
+const DEMO_DATA_URL = "demo/omr-demo.json";
+const DEMO_PDF_URL = "demo/omr-demo.pdf";
+// 체험 모드는 실제 PDF 기억·보관 공간과 다른 곳을 쓴다.
+const FILE_HANDLE_DB = DEMO ? "publicOmrEssayGraderFiles.demo" : "publicOmrEssayGraderFiles.v1";
 const LAST_PDF_HANDLE_KEY = "lastPdfHandle";
 const LAST_PDF_BLOB_KEY = "lastPdfBlob";
 const EXAM_CAPTURE_PREFIX = `${EXAM_CAPTURE_KEY}.`;
@@ -2225,7 +2259,7 @@ function persist(){
 function applyAppTitle(){
   const title = String(state.appTitle || "").trim() || "OMR 서술형 채점 도구 템플릿";
   state.appTitle = title;
-  document.title = title;
+  document.title = DEMO ? `체험 모드 · ${title}` : title;
   els.appTitleText.textContent = title;
   if(els.appTitleInput) els.appTitleInput.value = title;
 }
@@ -3465,7 +3499,7 @@ async function openPdf(file, options={}){
   if(!isRememberedPdf && !options.fromDrive) await requestPagesPerStudentConfirmation();
   await renderCurrentPage();
   persist();
-  if(!options.keepHandle) await storePdfHandle(options.handle || null);
+  if(!options.keepHandle && !DEMO) await storePdfHandle(options.handle || null);
   currentPdfFile = file;
   afterPdfOpened(file, options);
 }
@@ -11613,12 +11647,12 @@ function imageFileForPdf(file){
 }
 
 let toastTimer = null;
-function showToast(message){
+function showToast(message, duration=2200){
   if(!els.toast) return;
   els.toast.textContent = message;
   els.toast.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2200);
+  toastTimer = setTimeout(() => els.toast.classList.remove("show"), duration);
 }
 
 els.pdfInput.addEventListener("change", async evt => {
@@ -12715,6 +12749,7 @@ function showPdfTransfer(text, ratio){
 function hidePdfTransfer(){ $("pdfTransfer").classList.add("hidden"); }
 
 function afterPdfOpened(file, options={}){
+  if(DEMO) return;
   if(!options.fromCache) storeCachedPdf(file);
   if(!options.fromDrive) offerPdfDriveUpload(file);
   renderDriveModal();
@@ -13371,7 +13406,8 @@ function bindCollabPanel(){
 const GRADER_TAB_LOCK = "forClass.omr.graderTab";
 const TAB_TAKEOVER_KEY = "forClass.omr.tabTakeover";
 function claimGraderTab(){
-  if(!navigator.locks?.request) return Promise.resolve(true);
+  // 체험 탭은 실제 기록과 따로 놀기 때문에 실제 채점 탭과 자리를 다투지 않는다.
+  if(DEMO || !navigator.locks?.request) return Promise.resolve(true);
   let steal = false;
   try{
     steal = sessionStorage.getItem(TAB_TAKEOVER_KEY) === "1";
@@ -13499,8 +13535,61 @@ function setupDrive(){
   graderTabClaim.then(ok => ok ? driveDoc.open() : null).finally(() => setTimeout(autoPullCollab, 500));
 }
 
+function setupDemoChrome(){
+  if(!DEMO) return;
+  applyAppTitle();
+  $("demoBadge")?.classList.remove("hidden");
+  // 체험 기록이 실제 드라이브에 올라가지 않도록 로그인 길을 막는다.
+  [$("driveBtn"), document.querySelector('[data-mobile-top-action="drive"]')].forEach(el => el?.classList.add("hidden"));
+  if(window.GoogleDriveSync){
+    window.GoogleDriveSync.signIn = () => Promise.reject(new Error("체험 모드에서는 구글 드라이브를 쓰지 않습니다."));
+  }
+}
+
+async function fetchDemoFile(url, read){
+  try{
+    const res = await fetch(url, {cache:"no-cache"});
+    if(!res.ok) return null;
+    return await read(res);
+  }catch(err){
+    console.warn("체험용 파일을 불러오지 못했습니다.", url, err);
+    return null;
+  }
+}
+
+async function startDemo(){
+  showToast("체험용 시험을 불러오는 중입니다…", 6000);
+  const [payload, pdfBlob] = await Promise.all([
+    fetchDemoFile(DEMO_DATA_URL, res => res.json()),
+    fetchDemoFile(DEMO_PDF_URL, res => res.blob())
+  ]);
+  if(payload){
+    try{ importJsonBackup(payload); }
+    catch(err){ alert(`체험용 설정을 읽을 수 없습니다: ${err.message}`); }
+  }
+  if(!payload || !pdfBlob){
+    const missing = [!payload && "설정(omr-demo.json)", !pdfBlob && "답안 PDF(omr-demo.pdf)"].filter(Boolean).join("과 ");
+    alert(`체험용 ${missing}${pdfBlob ? "이" : "가"} 아직 준비되지 않았습니다.\n\n체험 모드에서는 무엇을 해도 실제 채점 기록에 영향이 없습니다. 새로고침하면 처음 상태로 돌아갑니다.`);
+    promptInitialSetupIfNeeded();
+    return;
+  }
+  const data = payload?.data && typeof payload.data === "object" ? payload.data : payload;
+  const name = data.sourcePdfName || data.fileName || "체험용 답안.pdf";
+  // 설정에 담긴 학생당 페이지 수를 그대로 쓰도록 같은 PDF로 다시 여는 것처럼 연다.
+  state.lastPdfName = name;
+  state.lastPdfPage = 1;
+  try{
+    await openPdf(new File([pdfBlob], name, {type:"application/pdf"}), {demo:true});
+  }catch(err){
+    alert(`체험용 답안 PDF를 열 수 없습니다: ${err.message}`);
+    return;
+  }
+  showToast("체험 모드입니다. 마음껏 채점해 보세요. 실제 기록에는 저장되지 않고, 새로고침하면 처음으로 돌아갑니다.", 7000);
+}
+
 loadSidebarWidth();
 loadSavedState();
+setupDemoChrome();
 setupDrive();
 bindCropDrag();
 bindHighlightDrawing();
@@ -13511,8 +13600,11 @@ updateDiscussionList();
 updateChrome();
 updateSaveDirectoryStatus();
 updateUndoButton();
-promptInitialSetupIfNeeded();
-if(!needsInitialSetup()) restorePdfOnStartup();
+if(DEMO) startDemo();
+else{
+  promptInitialSetupIfNeeded();
+  if(!needsInitialSetup()) restorePdfOnStartup();
+}
 openStudentScoreLink();
 </script>
 
