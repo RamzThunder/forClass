@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="aanah:version" content="2.9.0">
+<meta name="aanah:version" content="2.9.1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>OMR 서술형 채점 도구 템플릿</title>
 <style>
@@ -979,7 +979,7 @@ textarea{min-height:72px;resize:vertical}
       <div class="titleCluster">
         <a class="backBtn" href="index.html" aria-label="도구 목록으로 돌아가기" title="도구 목록으로 돌아가기">‹</a>
         <div class="titleMain">
-          <div class="titleLine"><h1 id="appTitleText">OMR 서술형 채점 도구 템플릿</h1><span class="appVersion" id="appVersionText">v2.9.0</span><a class="demoBadge hidden" id="demoBadge" href="omr-grader.html" title="체험을 끝내고 실제 채점 화면으로 갑니다. 체험에서 한 채점은 남지 않습니다.">체험 모드 · 나가기</a></div>
+          <div class="titleLine"><h1 id="appTitleText">OMR 서술형 채점 도구 템플릿</h1><span class="appVersion" id="appVersionText">v2.9.1</span><a class="demoBadge hidden" id="demoBadge" href="omr-grader.html" title="체험을 끝내고 실제 채점 화면으로 갑니다. 체험에서 한 채점은 남지 않습니다.">체험 모드 · 나가기</a></div>
           <div class="meta" id="fileMeta">PDF를 불러오면 문항별 답란 영역만 크게 표시됩니다.</div>
         </div>
       </div>
@@ -1601,7 +1601,7 @@ textarea{min-height:72px;resize:vertical}
         </div>
       </section>
       <section class="panel settingsPane hidden" id="settingsLabPane">
-        <div class="panelHead"><h2 class="panelTitle">실험실</h2></div>
+        <div class="panelHead"><h2 class="panelTitle" id="labPaneTitle" style="user-select:none;-webkit-user-select:none">실험실</h2></div>
         <label class="field" style="display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px">
           <span>
             <span class="label">자동 채점 보조</span>
@@ -1688,7 +1688,7 @@ textarea{min-height:72px;resize:vertical}
           </div>
           <div class="statusLine" id="externalScoreStatus" style="margin-top:8px">현재 외부 점수 없음</div>
         </div>
-        <div class="settingsToolSection" id="aiGradingSection">
+        <div class="settingsToolSection hidden" id="aiGradingSection">
           <h3 class="settingsToolTitle">AI 채점 도우미</h3>
           <div class="statusLine">이름을 빼고 문항별 답란만 모아 ZIP으로 내보냅니다. ZIP을 ChatGPT·Gemini·Claude 같은 AI에 올리고 <b>"안에 있는 AI_INSTRUCTIONS.md대로 채점해 줘"</b>라고 하세요. AI가 돌려준 결과 파일(result.json)을 불러오면 지금 점수와 먼저 비교해 보여 주고, 원하면 문구만 미리 눌러 둡니다(AI 초벌 채점). 채점 완료는 선생님이 확인하며 누릅니다.</div>
           <div class="statusLine aiNotice">학생 손글씨와 답안 내용이 AI 서비스로 전송됩니다. 학교·교육청 지침을 먼저 확인하고, 답란 안에 이름을 쓴 학생이 없는지 확인하세요.</div>
@@ -10311,6 +10311,33 @@ function updateAiSuggestedBanner(){
   banner.classList.toggle("hidden", !(state.pdf && qrec?.aiSuggested && !qrec.completed));
 }
 
+// AI 채점 도우미는 기본으로 숨긴다. 「실험실」 제목을 5번 빠르게 누르거나 주소에 ?lab=ai를 붙여 들어오면
+// 이 브라우저에서 켜지고 기억된다(다시 5번 누르면 꺼짐).
+const AI_LAB_KEY = "publicOmrEssayGraderAiLab.v1";
+function aiLabEnabled(){
+  try{ return localStorage.getItem(AI_LAB_KEY) === "1"; }catch{ return false; }
+}
+function setAiLabEnabled(on){
+  try{ on ? localStorage.setItem(AI_LAB_KEY, "1") : localStorage.removeItem(AI_LAB_KEY); }catch{}
+  $("aiGradingSection")?.classList.toggle("hidden", !on);
+}
+function setupAiLabSwitch(){
+  try{ if(new URLSearchParams(location.search).get("lab") === "ai") setAiLabEnabled(true); }catch{}
+  $("aiGradingSection")?.classList.toggle("hidden", !aiLabEnabled());
+  let taps = 0, timer = null;
+  $("labPaneTitle")?.addEventListener("click", () => {
+    taps++;
+    clearTimeout(timer);
+    timer = setTimeout(() => { taps = 0; }, 1500);
+    if(taps < 5) return;
+    taps = 0;
+    const on = !aiLabEnabled();
+    setAiLabEnabled(on);
+    showToast(on ? "AI 채점 도우미를 켰어요. 이 브라우저에서 계속 보여요." : "AI 채점 도우미를 숨겼어요.");
+    if(on) $("aiGradingSection")?.scrollIntoView({block:"nearest"});
+  });
+}
+
 async function loadDemoAiResult(){
   try{
     const res = await fetch("demo/omr-demo-ai-result.json", {cache:"no-cache"});
@@ -13262,6 +13289,7 @@ $("aiExportBtn")?.addEventListener("click", exportForAiGrading);
 $("aiCompareBtn")?.addEventListener("click", compareAiResults);
 $("aiDemoResultBtn")?.addEventListener("click", loadDemoAiResult);
 if(DEMO) $("aiDemoResultBtn")?.classList.remove("hidden");
+setupAiLabSwitch();
 $("aiCompareCsvBtn")?.addEventListener("click", downloadAiCompareCsv);
 $("aiApplyEmptyBtn")?.addEventListener("click", () => applyAiResults("empty"));
 $("aiApplyAllBtn")?.addEventListener("click", () => applyAiResults("all"));
