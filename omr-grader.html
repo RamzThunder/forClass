@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="aanah:version" content="2.5.0">
+<meta name="aanah:version" content="2.6.0">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>OMR 서술형 채점 도구 템플릿</title>
 <style>
@@ -485,6 +485,10 @@ textarea{min-height:72px;resize:vertical}
 .tutorialControls{display:flex;gap:8px;justify-content:space-between;align-items:center}
 .tutorialControls .compactBtns{width:auto}
 .tutorialTargetPulse{box-shadow:0 0 0 4px rgba(23,107,135,.18)!important}
+.tutorialLayer.noTarget .tutorialSpotlight{border:0;width:0!important;height:0!important;left:50%!important;top:50%!important}
+.tutorialWait{color:var(--accent);font-size:12px;font-weight:900}
+.tutorialWait:empty{display:none}
+.phoneQuestionTabs{display:none}
 .stage > .canvasShell,.reviewDoneOverlay{grid-row:1;grid-column:1}
 .reviewDoneOverlay{z-index:6;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(246,247,249,.88);border-radius:8px}
 .reviewDoneCard{width:min(420px,100%);background:var(--panel);border:1px solid #9fd3b3;border-radius:8px;padding:24px;text-align:center;box-shadow:var(--shadow);display:grid;gap:10px;justify-items:center}
@@ -947,6 +951,11 @@ textarea{min-height:72px;resize:vertical}
   body.pdfLoaded:not(.phoneFullTools) .mobileNavDone.done{background:#fff;color:var(--accent)}
   body.pdfLoaded:not(.phoneFullTools) .mobileNavDone:disabled{opacity:.42}
   body.pdfLoaded:not(.phoneFullTools) .mobileNavFlag{padding:0 10px}
+  /* 폰 세로 화면은 위쪽 막대(문항 선택)가 숨겨지므로 문항 탭으로 문항을 바꾼다. */
+  body.pdfLoaded .phoneQuestionTabs:not(.hidden){display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  body.pdfLoaded .phoneQuestionTab{flex:1 0 auto;min-height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#41506a;font:inherit;font-size:14px;font-weight:900;padding:0 12px;white-space:nowrap}
+  body.pdfLoaded .phoneQuestionTab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  body.pdfLoaded .phoneQuestionTab small{margin-left:5px;font-size:11px;font-weight:800;opacity:.75}
 }
 </style>
 </head>
@@ -957,7 +966,7 @@ textarea{min-height:72px;resize:vertical}
       <div class="titleCluster">
         <a class="backBtn" href="index.html" aria-label="도구 목록으로 돌아가기" title="도구 목록으로 돌아가기">‹</a>
         <div class="titleMain">
-          <div class="titleLine"><h1 id="appTitleText">OMR 서술형 채점 도구 템플릿</h1><span class="appVersion" id="appVersionText">v2.5.0</span><a class="demoBadge hidden" id="demoBadge" href="omr-grader.html" title="체험을 끝내고 실제 채점 화면으로 갑니다. 체험에서 한 채점은 남지 않습니다.">체험 모드 · 나가기</a></div>
+          <div class="titleLine"><h1 id="appTitleText">OMR 서술형 채점 도구 템플릿</h1><span class="appVersion" id="appVersionText">v2.6.0</span><a class="demoBadge hidden" id="demoBadge" href="omr-grader.html" title="체험을 끝내고 실제 채점 화면으로 갑니다. 체험에서 한 채점은 남지 않습니다.">체험 모드 · 나가기</a></div>
           <div class="meta" id="fileMeta">PDF를 불러오면 문항별 답란 영역만 크게 표시됩니다.</div>
         </div>
       </div>
@@ -1118,6 +1127,7 @@ textarea{min-height:72px;resize:vertical}
   <div class="sideResizer" id="sideResizer" title="드래그해서 사이드바 너비 조절"></div>
 
   <aside class="side">
+    <nav class="phoneQuestionTabs" id="phoneQuestionTabs" aria-label="채점할 문항"></nav>
     <section class="panel" id="externalScoreEditor">
       <div class="panelHead"><h2 class="panelTitle">학생 외부 점수 수정</h2></div>
       <div class="statusLine" id="externalScoreEditorStudent"></div>
@@ -1793,6 +1803,7 @@ textarea{min-height:72px;resize:vertical}
     <div class="tutorialKicker" id="tutorialStepText">1 / 1</div>
     <h2 class="tutorialTitle" id="tutorialTitle">튜토리얼</h2>
     <div class="tutorialText" id="tutorialText"></div>
+    <div class="tutorialWait" id="tutorialWait"></div>
     <div class="tutorialControls">
       <button class="btn mini" id="tutorialSkipBtn" type="button">끝내기</button>
       <div class="compactBtns">
@@ -2129,7 +2140,7 @@ function openResultsModal(){
   els.resultsModal.classList.remove("hidden");
 }
 
-const tutorial = {active:false, index:0, target:null, startAfterPdf:false};
+const tutorial = {active:false, index:0, target:null, startAfterPdf:false, steps:null};
 const tutorialSteps = [
   {
     title:"문항부터 설정하기",
@@ -2210,11 +2221,18 @@ function openTutorialStartModal(){
   els.tutorialStartModal.classList.remove("hidden");
 }
 
+function currentTutorialSteps(){
+  return tutorial.steps || tutorialSteps;
+}
+
 function startTutorial(options={}){
-  if(!state.pdf && !options.withoutPdf){
+  // 체험 모드에서는 설정 안내 대신 채점 체험 안내를 보여 준다.
+  const demoTour = DEMO && state.pdf;
+  if(!state.pdf && !options.withoutPdf && !demoTour){
     openTutorialStartModal();
     return;
   }
+  tutorial.steps = demoTour ? demoTutorialSteps : tutorialSteps;
   tutorial.active = true;
   tutorial.index = 0;
   tutorial.startAfterPdf = false;
@@ -2241,35 +2259,51 @@ function clearTutorialTarget(){
 }
 
 function tutorialTargetFor(step){
-  let target = document.querySelector(step.target);
+  const picked = typeof step.target === "function" ? step.target() : step.target;
+  let target = typeof picked === "string" ? document.querySelector(picked) : picked;
   if((!target || target.offsetParent === null) && step.fallback) target = document.querySelector(step.fallback);
   return target || document.body;
 }
 
 function renderTutorialStep(){
   if(!tutorial.active) return;
-  const step = tutorialSteps[tutorial.index];
+  const steps = currentTutorialSteps();
+  const step = steps[tutorial.index];
   if(!step) return endTutorial();
   step.enter?.();
   requestAnimationFrame(() => {
     clearTutorialTarget();
-    const target = tutorialTargetFor(step);
+    const target = step.target ? tutorialTargetFor(step) : document.body;
     tutorial.target = target === document.body ? null : target;
     tutorial.target?.classList.add("tutorialTargetPulse");
-    els.tutorialStepText.textContent = `${tutorial.index + 1} / ${tutorialSteps.length}`;
+    els.tutorialLayer.classList.toggle("noTarget", !tutorial.target);
+    els.tutorialStepText.textContent = `${tutorial.index + 1} / ${steps.length}`;
     els.tutorialTitle.textContent = step.title;
-    els.tutorialText.textContent = step.text;
+    els.tutorialText.textContent = typeof step.text === "function" ? step.text() : step.text;
+    const wait = $("tutorialWait");
+    if(wait) wait.textContent = step.advanceOn ? "👆 직접 눌러 보세요. 누르면 다음 안내로 넘어가요." : "";
     els.tutorialPrevBtn.disabled = tutorial.index === 0;
-    els.tutorialNextBtn.textContent = tutorial.index === tutorialSteps.length - 1 ? "완료" : "다음";
+    els.tutorialNextBtn.textContent = tutorial.index === steps.length - 1 ? "완료" : step.advanceOn ? "건너뛰기" : "다음";
+    // 화면 밖(스크롤 아래)에 있는 대상은 먼저 보이게 옮긴다.
+    const rect = tutorial.target?.getBoundingClientRect();
+    if(rect && (rect.top < 0 || rect.bottom > window.innerHeight)) tutorial.target.scrollIntoView({block:"center"});
     positionTutorial(target);
   });
 }
 
 function positionTutorial(target){
   if(!tutorial.active) return;
-  const rect = target === document.body
-    ? {left:16, top:16, width:Math.min(320, window.innerWidth - 32), height:80, right:336, bottom:96}
-    : target.getBoundingClientRect();
+  if(!target || target === document.body){
+    // 가리킬 대상이 없으면 카드를 화면 가운데에 둔다.
+    const cardWidth = Math.min(360, window.innerWidth - 28);
+    const cardHeight = els.tutorialCard.offsetHeight || 200;
+    Object.assign(els.tutorialCard.style, {
+      left:`${Math.max(14, (window.innerWidth - cardWidth) / 2)}px`,
+      top:`${Math.max(14, (window.innerHeight - cardHeight) / 2)}px`
+    });
+    return;
+  }
+  const rect = target.getBoundingClientRect();
   const pad = 8;
   const left = Math.max(8, rect.left - pad);
   const top = Math.max(8, rect.top - pad);
@@ -2284,12 +2318,13 @@ function positionTutorial(target){
   const cardWidth = Math.min(360, window.innerWidth - 28);
   const gap = 14;
   let cardLeft = Math.min(window.innerWidth - cardWidth - 14, Math.max(14, rect.right + gap));
-  let cardTop = Math.min(window.innerHeight - 220, Math.max(14, rect.top));
+  const cardHeight = els.tutorialCard.offsetHeight || 210;
+  let cardTop = Math.min(window.innerHeight - cardHeight - 10, Math.max(14, rect.top));
   if(rect.right + gap + cardWidth > window.innerWidth){
     cardLeft = Math.min(window.innerWidth - cardWidth - 14, Math.max(14, rect.left));
     cardTop = rect.bottom + gap;
   }
-  if(cardTop + 210 > window.innerHeight) cardTop = Math.max(14, rect.top - 224);
+  if(cardTop + cardHeight > window.innerHeight - 8) cardTop = Math.max(14, rect.top - cardHeight - gap);
   Object.assign(els.tutorialCard.style, {
     left:`${cardLeft}px`,
     top:`${Math.max(14, cardTop)}px`
@@ -2300,9 +2335,70 @@ function moveTutorial(delta){
   if(!tutorial.active) return;
   tutorial.index += delta;
   if(tutorial.index < 0) tutorial.index = 0;
-  if(tutorial.index >= tutorialSteps.length) return endTutorial();
+  if(tutorial.index >= currentTutorialSteps().length) return endTutorial();
   renderTutorialStep();
 }
+
+// 체험 모드(연수용) 안내. 폰 세로 화면 기준이고, PC에서는 fallback 대상으로 안내한다.
+// advanceOn이 있는 단계는 그 버튼을 직접 누르면 다음 단계로 넘어간다.
+const demoTutorialSteps = [
+  {
+    title:"서술형 채점 체험",
+    text:"가상의 학생 6명이 쓴 답안을 1번 국어 → 2번 영어 → 3번 수학 순서로 채점해 봐요. 무엇을 눌러도 실제 기록에는 남지 않고, 새로고침하면 처음으로 돌아가요."
+  },
+  {
+    title:"답란만 크게 보여요",
+    text:"위쪽에는 답안지 전체가 아니라 지금 채점할 문항의 답란만 잘라서 보여 줘요. 문제를 다시 보고 싶으면 「시험문제」를 누르세요.",
+    target:"#canvasShell"
+  },
+  {
+    title:"문구를 눌러 채점해요",
+    text:"학생 답안에 맞는 문구를 눌러 보세요. 누르는 즉시 점수가 들어가요. 김하늘 학생은 슬픔을 참고 견딘다고 썼으니 「슬픔을 참고 견딤(인고)」이 맞겠죠?",
+    target:"#rubricList .keywordBox.accept",
+    advanceOn:"#rubricList .keywordChip"
+  },
+  {
+    title:"항목마다 하나씩",
+    text:"채점 항목마다 인정이든 미인정이든 문구를 하나씩 골라야 완료할 수 있어요. 「근거 시구」 항목에서도 학생이 쓴 시구를 눌러 보세요.",
+    target:() => document.querySelectorAll("#rubricList .criterion")[1]?.querySelector(".keywordBox.accept"),
+    advanceOn:el => el.closest(".keywordChip") && el.closest(".criterion") === document.querySelectorAll("#rubricList .criterion")[1]
+  },
+  {
+    title:"점수는 자동으로 더해져요",
+    text:"고른 문구에 따라 점수가 자동으로 더해져요. 김하늘 학생은 5점 만점이네요.",
+    target:() => isMobilePortraitGradingLayout() ? "#mobileNavScore" : "#totalScore"
+  },
+  {
+    title:"애매하면 논의 표시",
+    text:"판단이 애매한 답안은 「논의」를 눌러 표시해 두세요. 나중에 논의 필요 학생만 모아서 동료 선생님과 함께 볼 수 있어요.",
+    target:() => isMobilePortraitGradingLayout() ? "#mobileDiscussionBtn" : "#discussionBtn"
+  },
+  {
+    title:"완료하고 다음 학생으로",
+    text:"다 골랐으면 「완료 ▶」를 눌러 보세요. 채점 완료로 표시하고 다음 학생 답안으로 넘어가요.",
+    target:() => isMobilePortraitGradingLayout() ? "#mobileCompleteNextBtn" : "#completeNextBtn",
+    advanceOn:"#mobileCompleteNextBtn, #completeNextBtn"
+  },
+  {
+    title:"한 문항씩 끝까지",
+    text:"1번을 6명 모두 채점한 뒤에 「2번 영어」, 「3번 수학」으로 넘어가요. 학생별이 아니라 문항별로 채점하면 채점 기준이 흔들리지 않아요.",
+    target:() => isMobilePortraitGradingLayout() ? "#phoneQuestionTabs" : "#questionSelect"
+  },
+  {
+    title:"이제 직접 해 보세요",
+    text:() => `남은 답안을 마음껏 채점해 보세요. 이 안내는 ${isMobilePortraitGradingLayout() ? "오른쪽 위 「메뉴」 → 「튜토리얼」" : "위쪽 튜토리얼 버튼"}으로 다시 볼 수 있어요.`
+  }
+];
+
+// 안내가 가리키는 버튼을 직접 누르면 그 동작이 끝난 뒤 다음 안내로 넘어간다.
+document.addEventListener("click", evt => {
+  if(!tutorial.active) return;
+  const step = currentTutorialSteps()[tutorial.index];
+  if(!step?.advanceOn || !evt.target.closest) return;
+  if(typeof step.advanceOn === "function" ? !step.advanceOn(evt.target) : !evt.target.closest(step.advanceOn)) return;
+  const index = tutorial.index;
+  setTimeout(() => { if(tutorial.active && tutorial.index === index) moveTutorial(1); }, 450);
+}, true);
 
 function promptInitialSetupIfNeeded(){
   if(!needsInitialSetup()) return;
@@ -3277,6 +3373,26 @@ function updateQuestionControls(){
   els.questionStatus.textContent = question.offline ? `${question.label} · 오프라인 문항 (영역 지정 전용)` : `${question.label} · 소문항 ${question.subs?.length || 0}개`;
   updateProgress();
   renderQuestionSettings();
+}
+
+// 폰 세로 화면용 문항 탭. 문항 이름 옆에 채점 완료 학생 수를 붙인다.
+function renderPhoneQuestionTabs(){
+  const nav = $("phoneQuestionTabs");
+  if(!nav) return;
+  const questions = state.questions || [];
+  nav.classList.toggle("hidden", questions.length < 2);
+  if(questions.length < 2) return;
+  const pages = baseProgressPages();
+  const html = questions.map(q => {
+    const done = pages.filter(page => state.records[recordKey(page)]?.answers?.[q.id]?.completed).length;
+    return `<button class="phoneQuestionTab${q.id === state.activeQuestion ? " on" : ""}" type="button" data-question-id="${escapeHtml(q.id)}">${escapeHtml(q.label)}<small>${done}/${pages.length}</small></button>`;
+  }).join("");
+  if(nav.innerHTML !== html) nav.innerHTML = html;
+}
+
+function nextQuestionAfter(id=state.activeQuestion){
+  const index = (state.questions || []).findIndex(q => q.id === id);
+  return index >= 0 ? state.questions[index + 1] || null : null;
 }
 
 function addQuestion(){
@@ -6023,6 +6139,7 @@ function updateProgress(){
   const pct = total > 0 ? Math.round(graded / total * 100) : 0;
   els.progressFill.style.width = `${pct}%`;
   els.progressText.textContent = total > 0 ? `채점 완료: ${graded} / ${total}명 (${pct}%)` : "";
+  renderPhoneQuestionTabs();
   if(state.settings?.reviewAssistEnabled) updateReviewAssistStatus();
   updateReviewDoneOverlay();
 }
@@ -12341,8 +12458,13 @@ els.mobileCompleteNextBtn?.addEventListener("click", async () => {
   const before = state.page;
   await completeAndAdvance();
   if(state.pdf && state.page === before && currentQuestionRecord()?.completed){
-    showToast("마지막 답안이에요. 채점 완료로 표시했어요.");
+    const next = nextQuestionAfter();
+    showToast(next ? `마지막 답안이에요. 위의 「${next.label}」 탭을 눌러 다음 문항을 채점해 보세요.` : "마지막 답안이에요. 채점 완료로 표시했어요.", 4200);
   }
+});
+$("phoneQuestionTabs")?.addEventListener("click", evt => {
+  const tab = evt.target.closest("[data-question-id]");
+  if(tab && tab.dataset.questionId !== state.activeQuestion) setQuestion(tab.dataset.questionId);
 });
 els.mobilePrevBtn.addEventListener("click", () => goScoped(-1));
 els.mobileNextBtn.addEventListener("click", () => goScoped(1));
@@ -13698,7 +13820,10 @@ async function startDemo(){
     alert(`체험용 답안 PDF를 열 수 없습니다: ${err.message}`);
     return;
   }
-  showToast("체험 모드입니다. 마음껏 채점해 보세요. 실제 기록에는 저장되지 않고, 새로고침하면 처음으로 돌아갑니다.", 7000);
+  // 연수용: 체험을 열면 채점 안내를 바로 시작한다.
+  clearTimeout(toastTimer);
+  els.toast?.classList.remove("show");
+  setTimeout(() => startTutorial(), 400);
 }
 
 loadSidebarWidth();
