@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="aanah:version" content="2.9.1">
+<meta name="aanah:version" content="2.10.0">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>OMR 서술형 채점 도구 템플릿</title>
 <style>
@@ -979,7 +979,7 @@ textarea{min-height:72px;resize:vertical}
       <div class="titleCluster">
         <a class="backBtn" href="index.html" aria-label="도구 목록으로 돌아가기" title="도구 목록으로 돌아가기">‹</a>
         <div class="titleMain">
-          <div class="titleLine"><h1 id="appTitleText">OMR 서술형 채점 도구 템플릿</h1><span class="appVersion" id="appVersionText">v2.9.1</span><a class="demoBadge hidden" id="demoBadge" href="omr-grader.html" title="체험을 끝내고 실제 채점 화면으로 갑니다. 체험에서 한 채점은 남지 않습니다.">체험 모드 · 나가기</a></div>
+          <div class="titleLine"><h1 id="appTitleText">OMR 서술형 채점 도구 템플릿</h1><span class="appVersion" id="appVersionText">v2.10.0</span><a class="demoBadge hidden" id="demoBadge" href="omr-grader.html" title="체험을 끝내고 실제 채점 화면으로 갑니다. 체험에서 한 채점은 남지 않습니다.">체험 모드 · 나가기</a></div>
           <div class="meta" id="fileMeta">PDF를 불러오면 문항별 답란 영역만 크게 표시됩니다.</div>
         </div>
       </div>
@@ -1693,12 +1693,23 @@ textarea{min-height:72px;resize:vertical}
           <div class="statusLine">이름을 빼고 문항별 답란만 모아 ZIP으로 내보냅니다. ZIP을 ChatGPT·Gemini·Claude 같은 AI에 올리고 <b>"안에 있는 AI_INSTRUCTIONS.md대로 채점해 줘"</b>라고 하세요. AI가 돌려준 결과 파일(result.json)을 불러오면 지금 점수와 먼저 비교해 보여 주고, 원하면 문구만 미리 눌러 둡니다(AI 초벌 채점). 채점 완료는 선생님이 확인하며 누릅니다.</div>
           <div class="statusLine aiNotice">학생 손글씨와 답안 내용이 AI 서비스로 전송됩니다. 학교·교육청 지침을 먼저 확인하고, 답란 안에 이름을 쓴 학생이 없는지 확인하세요.</div>
           <label class="checkField"><input id="aiExportCompletedInput" type="checkbox" checked> 이미 채점 완료한 답안도 포함</label>
+          <label class="field" style="flex-direction:row;align-items:center;gap:10px;display:flex">
+            <span class="label" style="margin:0">한 번에 채점할 답안 수</span>
+            <select id="aiBatchSizeInput" style="width:auto">
+              <option value="5">5명씩</option>
+              <option value="10" selected>10명씩</option>
+              <option value="15">15명씩</option>
+              <option value="20">20명씩</option>
+              <option value="0">나누지 않음</option>
+            </select>
+          </label>
+          <div class="statusLine">AI가 중간에 멈추면 더 작게 나누세요. 문항별 PDF가 q1_part1.pdf처럼 나뉘고, AI는 파일 하나씩 채점합니다.</div>
           <div class="compactBtns" style="justify-content:flex-start">
             <button class="btn mini primary" id="aiExportBtn" type="button">AI 채점용 내보내기</button>
           </div>
           <div class="label" style="margin-top:12px">AI 채점 결과</div>
           <div class="compactBtns" style="justify-content:flex-start">
-            <label class="btn mini primary" style="cursor:pointer">AI 결과 파일 불러오기<input id="aiResultFileInput" type="file" accept=".json,.txt,.md,application/json,text/plain" class="hidden"></label>
+            <label class="btn mini primary" style="cursor:pointer">AI 결과 파일 불러오기<input id="aiResultFileInput" type="file" multiple accept=".json,.txt,.md,application/json,text/plain" class="hidden"></label>
             <button class="btn mini hidden" id="aiDemoResultBtn" type="button">체험용 AI 결과 불러오기</button>
             <button class="btn mini hidden" id="aiCompareCsvBtn" type="button">비교표 CSV 저장</button>
           </div>
@@ -9886,7 +9897,7 @@ function aiInstructionsText(rubric){
 - \`rubric.json\` (채점 기준): 문항별 채점 항목(criteria)과, 항목마다 고를 수 있는 문구
   - accept: 점수 인정 문구 (score점)
   - reject: 미인정 문구 (deduct만큼 감점, 0이면 0점)
-- 문항별 PDF(${rubric.questions.map(q => `\`${q.pdf}\``).join(", ")}): 한 쪽에 학생 한 명의 답란만 있습니다. 쪽 위에 「답안 003」처럼 **답안 번호**가 적혀 있습니다. 학생 이름은 없습니다.
+- 답안 PDF ${(rubric.files || []).length}개: 한 쪽에 학생 한 명의 답란만 있습니다. 쪽 위에 「답안 003」처럼 **답안 번호**가 적혀 있습니다. 학생 이름은 없습니다.
 
 ${rubric.questions.some(q => q.needsRubric) ? `## 먼저: 채점 기준 만들기
 
@@ -9898,9 +9909,17 @@ rubric.json에서 needsRubric이 true인 문항(${rubric.questions.filter(q => q
 - 만든 기준은 결과 JSON의 rubrics에 넣고, 그 문항의 choices 키는 항목 id 대신 **항목 이름(name)**을 쓰세요.
 - 채점 기준 파일을 받지 못했다면 채점하지 말고, 채점 기준 파일이 필요하다고 답하세요.
 
-` : ""}## 할 일
+` : ""}## 작업 순서 (중요)
 
-모든 PDF의 모든 쪽을 빠짐없이 채점하세요. 각 쪽마다, 그 문항의 채점 항목(type이 "score"인 것)마다 학생 답안에 가장 맞는 문구를 **하나** 고르세요.
+${(rubric.files || []).some(f => /_part\d+\.pdf$/.test(f.file)) ? "답안이 많아 PDF를 나눠 두었습니다. " : ""}**한 번에 PDF 파일 하나만** 채점하고, 그 파일의 결과를 준 뒤 멈추세요. 교사가 "계속"이라고 하면 다음 파일을 채점하세요. 한 번에 여러 파일을 하려고 하지 마세요.
+
+${(rubric.files || []).map((f, i) => `${i + 1}. \`${f.file}\` — ${f.label}, 답안 ${f.answers} (${f.count}명)`).join("\n")}
+
+파일마다 결과 파일 이름은 \`result_(PDF 이름).json\` (예: \`result_${(rubric.files || [])[0]?.file.replace(/\.pdf$/, "") || "q1"}.json\`)으로 해 주세요.
+
+## 할 일
+
+각 PDF의 모든 쪽을 빠짐없이 채점하세요. 각 쪽마다, 그 문항의 채점 항목(type이 "score"인 것)마다 학생 답안에 가장 맞는 문구를 **하나** 고르세요.
 
 1. 문구는 rubric.json의 accept나 reject에 있는 것을 **글자 그대로** 쓰세요. 새 문구를 만들거나 고쳐 쓰지 마세요.
 2. 답란이 비어 있거나 그 항목에 대한 내용이 없으면 reject의 "미작성"(또는 "미해당")을 고르세요.
@@ -9911,7 +9930,7 @@ rubric.json에서 needsRubric이 true인 문항(${rubric.questions.filter(q => q
 
 ## 돌려줄 형식
 
-결과는 아래 형식의 JSON을 **\`result.json\` 파일로 만들어 내려받을 수 있게** 주세요. 파일을 만들 수 없으면 설명 없이 JSON 하나만 코드 블록으로 답하세요. 답안이 많아 한 번에 다 못 쓰면 나눠서 답해도 됩니다. 나눌 때도 형식은 같게 하세요.
+결과는 PDF 파일 하나마다 아래 형식의 JSON을 **파일로 만들어 내려받을 수 있게** 주세요. 파일을 만들 수 없으면 설명 없이 JSON 하나만 코드 블록으로 답하세요.${rubric.questions.some(q => q.needsRubric) ? " 채점 기준(rubrics)은 그 문항의 첫 파일 결과에만 넣고, 다음 파일부터는 같은 항목 이름을 그대로 쓰세요." : ""}
 
 - question: rubric.json의 question 값 (예: "${rubric.questions[0]?.question || "q1"}")
 - answer: 쪽 위에 적힌 답안 번호 (숫자)
@@ -9971,24 +9990,35 @@ async function exportForAiGrading(){
   const btn = $("aiExportBtn");
   if(btn) btn.disabled = true;
   try{
+    // AI가 한 번에 다 못 하고 멈추지 않도록 문항별 답안을 batchSize명씩 나눠 PDF를 만든다.
+    const batchSize = Math.max(0, Number($("aiBatchSizeInput")?.value) || 0);
+    const files = [];
     for(const question of state.questions){
       const pages = includeCompleted ? allPages : allPages.filter(page => !isQuestionCompletedOnPage(page, question));
       if(!pages.length) continue;
-      const blob = await aiAnswerPdfBlob(question, pages, (done, count) => {
-        if(status) status.textContent = `${question.label} 답란 만드는 중: ${done + 1}/${count}`;
-      });
-      zip.file(`${aiFileLabel(question)}.pdf`, blob);
+      const groups = batchSize > 0 ? Array.from({length:Math.ceil(pages.length / batchSize)}, (_, i) => pages.slice(i * batchSize, (i + 1) * batchSize)) : [pages];
+      for(const [index, group] of groups.entries()){
+        const name = groups.length > 1 ? `${aiFileLabel(question)}_part${index + 1}.pdf` : `${aiFileLabel(question)}.pdf`;
+        const blob = await aiAnswerPdfBlob(question, group, (done, count) => {
+          if(status) status.textContent = `${question.label} 답란 만드는 중${groups.length > 1 ? ` (${index + 1}/${groups.length})` : ""}: ${done + 1}/${count}`;
+        });
+        zip.file(name, blob);
+        const numbers = group.map(page => studentIndexForPage(page));
+        files.push({file:name, question:question.id, label:question.label, answers:`${String(numbers[0]).padStart(3, "0")}~${String(numbers[numbers.length - 1]).padStart(3, "0")}`, count:group.length});
+      }
       total += pages.length;
     }
     if(!total){
       if(status) status.textContent = "내보낼 답안이 없습니다. 「이미 채점 완료한 답안도 포함」을 켜 보세요.";
       return;
     }
+    rubric.files = files;
+    rubric.questions.forEach(q => { q.pdf = files.filter(f => f.question === q.question).map(f => f.file); });
     zip.file("rubric.json", JSON.stringify(rubric, null, 2));
     zip.file("AI_INSTRUCTIONS.md", aiInstructionsText(rubric));
     const blob = await zip.generateAsync({type:"blob"});
     downloadBlob(`${safeFileName(state.appTitle)}_AI채점용_${dateStamp()}.zip`, "application/zip", blob);
-    if(status) status.textContent = `AI 채점용 ZIP을 저장했습니다 (문항 ${state.questions.length}개, 답안 ${total}건${state.activeClass ? ` · ${state.activeClass}만` : ""}). 학생 이름은 들어 있지 않습니다.`;
+    if(status) status.textContent = `AI 채점용 ZIP을 저장했습니다 (문항 ${state.questions.length}개, 답안 ${total}건, PDF ${files.length}개${state.activeClass ? ` · ${state.activeClass}만` : ""}). 학생 이름은 들어 있지 않습니다.`;
   }catch(err){
     console.error(err);
     if(status) status.textContent = `내보내기에 실패했습니다: ${err.message}`;
@@ -13294,11 +13324,14 @@ $("aiCompareCsvBtn")?.addEventListener("click", downloadAiCompareCsv);
 $("aiApplyEmptyBtn")?.addEventListener("click", () => applyAiResults("empty"));
 $("aiApplyAllBtn")?.addEventListener("click", () => applyAiResults("all"));
 $("aiResultFileInput")?.addEventListener("change", async evt => {
-  const file = evt.target.files?.[0];
+  const files = [...(evt.target.files || [])];
   evt.target.value = "";
-  if(!file) return;
-  $("aiResultInput").value = await file.text();
+  if(!files.length) return;
+  // 나눠 받은 결과 파일(part1, part2…)을 한꺼번에 골라도 하나로 합쳐 비교한다.
+  const texts = await Promise.all(files.map(file => file.text()));
+  $("aiResultInput").value = texts.map(text => text.includes("```") ? text : `\`\`\`json\n${text.trim()}\n\`\`\``).join("\n\n");
   compareAiResults();
+  if(files.length > 1) $("aiStatus").textContent = `결과 파일 ${files.length}개를 합쳤습니다 · ${$("aiStatus").textContent}`;
 });
 els.importJsonBtn.addEventListener("click", () => els.jsonInput.click());
 els.chooseSaveDirectoryBtn.addEventListener("click", chooseSaveDirectory);
