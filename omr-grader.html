@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="aanah:version" content="2.8.0">
+<meta name="aanah:version" content="2.9.0">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>OMR 서술형 채점 도구 템플릿</title>
 <style>
@@ -103,6 +103,9 @@ body.offlineQuestionActive .side > #offlineQuestionNote{display:block!important}
 .aiNotice{margin:8px 0;padding:8px 10px;border:1px solid #f0d9a8;border-radius:8px;background:#fffaf0;color:#7a5200}
 .aiPreview{margin-top:8px;max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 .aiPreview:empty{display:none}
+.aiSuggestedBanner{margin:0 0 8px;padding:8px 10px;border:1px solid #c7d7fe;border-radius:8px;background:#eef3ff;color:#2f4aa0;font-size:13px;font-weight:900}
+.aiPasteBox{margin-top:8px}
+.aiPasteBox summary{cursor:pointer;color:var(--muted);font-size:12px;font-weight:800}
 .aiPreview table{width:100%;border-collapse:collapse;font-size:12px}
 .aiPreview th,.aiPreview td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 .aiPreview th{position:sticky;top:0;background:#f8fafc;font-weight:900;white-space:nowrap}
@@ -976,7 +979,7 @@ textarea{min-height:72px;resize:vertical}
       <div class="titleCluster">
         <a class="backBtn" href="index.html" aria-label="도구 목록으로 돌아가기" title="도구 목록으로 돌아가기">‹</a>
         <div class="titleMain">
-          <div class="titleLine"><h1 id="appTitleText">OMR 서술형 채점 도구 템플릿</h1><span class="appVersion" id="appVersionText">v2.8.0</span><a class="demoBadge hidden" id="demoBadge" href="omr-grader.html" title="체험을 끝내고 실제 채점 화면으로 갑니다. 체험에서 한 채점은 남지 않습니다.">체험 모드 · 나가기</a></div>
+          <div class="titleLine"><h1 id="appTitleText">OMR 서술형 채점 도구 템플릿</h1><span class="appVersion" id="appVersionText">v2.9.0</span><a class="demoBadge hidden" id="demoBadge" href="omr-grader.html" title="체험을 끝내고 실제 채점 화면으로 갑니다. 체험에서 한 채점은 남지 않습니다.">체험 모드 · 나가기</a></div>
           <div class="meta" id="fileMeta">PDF를 불러오면 문항별 답란 영역만 크게 표시됩니다.</div>
         </div>
       </div>
@@ -1209,6 +1212,7 @@ textarea{min-height:72px;resize:vertical}
         </div>
       </div>
       <input type="file" id="hwpxRubricInput" accept=".hwpx,.txt,text/plain" class="hidden">
+      <div class="aiSuggestedBanner hidden" id="aiSuggestedBanner">🤖 AI 초벌 채점 · 문구를 확인하고 「완료」를 눌러 주세요</div>
       <div class="rubricList" id="rubricList"></div>
       <div class="rubricAddFooter"><button class="rubricAddBtn" id="addRubricBottomBtn" type="button" title="루브릭 항목 추가">+</button></div>
       <div class="subTotalList" id="subTotalList"></div>
@@ -1686,21 +1690,25 @@ textarea{min-height:72px;resize:vertical}
         </div>
         <div class="settingsToolSection" id="aiGradingSection">
           <h3 class="settingsToolTitle">AI 채점 도우미</h3>
-          <div class="statusLine">이름을 빼고 문항별 답란만 모아 ZIP으로 내보냅니다. ZIP을 ChatGPT·Gemini·Claude 같은 AI에 올리고 <b>"안에 있는 AI_INSTRUCTIONS.md대로 채점해 줘"</b>라고 하세요. AI가 돌려준 결과를 아래에 붙여 넣으면 지금 점수와 먼저 비교해 보여 주고, 원하면 문구만 미리 눌러 둡니다. 채점 완료는 선생님이 확인하며 누릅니다.</div>
+          <div class="statusLine">이름을 빼고 문항별 답란만 모아 ZIP으로 내보냅니다. ZIP을 ChatGPT·Gemini·Claude 같은 AI에 올리고 <b>"안에 있는 AI_INSTRUCTIONS.md대로 채점해 줘"</b>라고 하세요. AI가 돌려준 결과 파일(result.json)을 불러오면 지금 점수와 먼저 비교해 보여 주고, 원하면 문구만 미리 눌러 둡니다(AI 초벌 채점). 채점 완료는 선생님이 확인하며 누릅니다.</div>
           <div class="statusLine aiNotice">학생 손글씨와 답안 내용이 AI 서비스로 전송됩니다. 학교·교육청 지침을 먼저 확인하고, 답란 안에 이름을 쓴 학생이 없는지 확인하세요.</div>
           <label class="checkField"><input id="aiExportCompletedInput" type="checkbox" checked> 이미 채점 완료한 답안도 포함</label>
           <div class="compactBtns" style="justify-content:flex-start">
             <button class="btn mini primary" id="aiExportBtn" type="button">AI 채점용 내보내기</button>
           </div>
-          <label class="field" style="margin-top:10px">
-            <span class="label">AI 채점 결과</span>
-            <textarea id="aiResultInput" placeholder="AI가 돌려준 답(JSON)을 그대로 붙여 넣으세요. 여러 번에 나눠 받았으면 이어 붙여도 됩니다."></textarea>
-          </label>
+          <div class="label" style="margin-top:12px">AI 채점 결과</div>
           <div class="compactBtns" style="justify-content:flex-start">
-            <label class="btn mini" style="cursor:pointer">결과 파일 열기<input id="aiResultFileInput" type="file" accept=".json,.txt,.md,application/json,text/plain" class="hidden"></label>
-            <button class="btn mini primary" id="aiCompareBtn" type="button">결과 확인·비교</button>
+            <label class="btn mini primary" style="cursor:pointer">AI 결과 파일 불러오기<input id="aiResultFileInput" type="file" accept=".json,.txt,.md,application/json,text/plain" class="hidden"></label>
+            <button class="btn mini hidden" id="aiDemoResultBtn" type="button">체험용 AI 결과 불러오기</button>
             <button class="btn mini hidden" id="aiCompareCsvBtn" type="button">비교표 CSV 저장</button>
           </div>
+          <details class="aiPasteBox">
+            <summary>파일 대신 AI 답을 붙여 넣기</summary>
+            <textarea id="aiResultInput" style="margin-top:6px" placeholder="AI가 돌려준 답(JSON)을 그대로 붙여 넣으세요. 여러 번에 나눠 받았으면 이어 붙여도 됩니다."></textarea>
+            <div class="compactBtns" style="justify-content:flex-start">
+              <button class="btn mini" id="aiCompareBtn" type="button">결과 확인·비교</button>
+            </div>
+          </details>
           <div class="statusLine" id="aiStatus" style="margin-top:6px"></div>
           <div class="aiPreview" id="aiPreview"></div>
           <div class="compactBtns hidden" id="aiApplyBtns" style="justify-content:flex-start;margin-top:8px">
@@ -5012,6 +5020,7 @@ function refreshRubricCandidates(){
 }
 
 function renderRubric(){
+  updateAiSuggestedBanner();
   const qrec = currentQuestionRecord();
   const scores = qrec?.scores || {};
   const keywordHits = qrec?.keywordHits || {};
@@ -7599,6 +7608,7 @@ function setCompletedFlag(completed){
   snapshotCurrentQuestion(completed ? "채점 완료 표시" : "채점 완료 해제");
   qrec.completed = Boolean(completed);
   if(completed){
+    delete qrec.aiSuggested;
     markAllSubsCompleted(qrec);
     state.editingRubricId = "";
   }else{
@@ -9901,7 +9911,7 @@ rubric.json에서 needsRubric이 true인 문항(${rubric.questions.filter(q => q
 
 ## 돌려줄 형식
 
-설명 없이 아래 형식의 JSON 하나만 코드 블록으로 답하세요. 답안이 많아 한 번에 다 못 쓰면 나눠서 답해도 됩니다. 나눌 때도 형식은 같게 하세요.
+결과는 아래 형식의 JSON을 **\`result.json\` 파일로 만들어 내려받을 수 있게** 주세요. 파일을 만들 수 없으면 설명 없이 JSON 하나만 코드 블록으로 답하세요. 답안이 많아 한 번에 다 못 쓰면 나눠서 답해도 됩니다. 나눌 때도 형식은 같게 하세요.
 
 - question: rubric.json의 question 값 (예: "${rubric.questions[0]?.question || "q1"}")
 - answer: 쪽 위에 적힌 답안 번호 (숫자)
@@ -10234,7 +10244,7 @@ function downloadAiCompareCsv(){
   download(`${safeFileName(state.appTitle)}_AI채점비교_${dateStamp()}.csv`, "text/csv;charset=utf-8", "﻿" + [head.map(csvCell).join(","), ...lines].join("\r\n"));
 }
 
-function applyAiResults(mode){
+async function applyAiResults(mode){
   const rows = aiParsedRows.filter(row => Object.keys(row.hits).length);
   if(!rows.length) return;
   const targets = mode === "all" ? rows : rows.filter(row => !row.graded);
@@ -10270,6 +10280,7 @@ function applyAiResults(mode){
     qrec.unwrittenSubs = {};
     qrec.completedSubs = {};
     qrec.completed = false;
+    qrec.aiSuggested = true;
     if(row.discuss){
       qrec.needsDiscussion = true;
       const note = `AI: ${row.reason || "애매함"}`;
@@ -10284,7 +10295,31 @@ function applyAiResults(mode){
   updateClassControls();
   updateChrome();
   compareAiResults();
-  showToast(`AI 결과 ${targets.length}건을 넣었습니다. 답안을 넘기며 확인하고 「완료」를 눌러 주세요.`, 5000);
+  // 바로 첫 AI 초벌 답안으로 가서, 미완료만 넘겨 보며 확인하게 한다.
+  const first = targets[0];
+  els.settingsModal.classList.add("hidden");
+  if(first.question.id !== state.activeQuestion) await setQuestion(first.question.id);
+  if(!state.settings?.incompleteOnly) await toggleIncompleteOnly();
+  await goPage(first.page);
+  showToast(`AI 초벌 채점 ${targets.length}건을 넣었습니다. 문구를 확인하고 「완료」를 누르며 넘겨 보세요.`, 6000);
+}
+
+function updateAiSuggestedBanner(){
+  const banner = $("aiSuggestedBanner");
+  if(!banner) return;
+  const qrec = currentQuestionRecord();
+  banner.classList.toggle("hidden", !(state.pdf && qrec?.aiSuggested && !qrec.completed));
+}
+
+async function loadDemoAiResult(){
+  try{
+    const res = await fetch("demo/omr-demo-ai-result.json", {cache:"no-cache"});
+    if(!res.ok) throw new Error(String(res.status));
+    $("aiResultInput").value = await res.text();
+    compareAiResults();
+  }catch(err){
+    showToast(`체험용 AI 결과를 불러오지 못했습니다: ${err.message}`);
+  }
 }
 
 function exportJson(){
@@ -13225,6 +13260,8 @@ els.exportCsvBtn.addEventListener("click", exportCsv);
 els.exportJsonBtn.addEventListener("click", exportJson);
 $("aiExportBtn")?.addEventListener("click", exportForAiGrading);
 $("aiCompareBtn")?.addEventListener("click", compareAiResults);
+$("aiDemoResultBtn")?.addEventListener("click", loadDemoAiResult);
+if(DEMO) $("aiDemoResultBtn")?.classList.remove("hidden");
 $("aiCompareCsvBtn")?.addEventListener("click", downloadAiCompareCsv);
 $("aiApplyEmptyBtn")?.addEventListener("click", () => applyAiResults("empty"));
 $("aiApplyAllBtn")?.addEventListener("click", () => applyAiResults("all"));

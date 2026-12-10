@@ -4,6 +4,7 @@
 
 - `omr-demo.pdf` — 체험용 답안 PDF. 가상의 학생 6명(1반 1~6번)이 1번 국어, 2번 영어, 3번 수학에 답한 손글씨 답안이다. 실제 학생 답안은 넣지 않는다.
 - `omr-demo.json` — 문항·명렬·루브릭·영역 설정과 문항별 시험문제 캡처(`examCaptures`)가 담긴 JSON 백업
+- `omr-demo-ai-result.json` — 체험용 AI 채점 결과. Claude가 체험 답안 PDF만 보고 채점한 것으로, 설정 → 실험실 → AI 채점 도우미의 「체험용 AI 결과 불러오기」(체험 모드에서만 보임)로 불러와 AI 초벌 채점 화면을 볼 수 있다.
 - `omr-demo-present.json` — 발표자용(`?demo=present`). 위 설정에 채점 기록(2번의 미작성 2명만 빼고 모두 채점 완료)을 더하고 미작성 후보 찾기를 켠 상태. 안내는 자동으로 뜨지 않는다.
 
 ## 발표자용 시연 (`omr-grader.html?demo=present`, PC 큰 화면)

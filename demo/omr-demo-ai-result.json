@@ -1,0 +1,217 @@
+{
+ "format": "omr-ai-grading-result",
+ "version": 1,
+ "results": [
+  {
+   "question": "q1",
+   "answer": 1,
+   "read": "화자는 이별의 슬픔을 속으로 꾹 참고 견디는 태도를 보인다. 근거 : '죽어도 아니 눈물 흘리우리다'",
+   "choices": {
+    "r0_m4izug": "슬픔을 참고 견딤(인고)",
+    "r1_89af5w": "죽어도 아니 눈물 흘리우리다"
+   },
+   "discuss": false,
+   "reason": ""
+  },
+  {
+   "question": "q1",
+   "answer": 2,
+   "read": "떠나는 임을 원망하지 않고 오히려 축복하면서 보내준다. 사뿐히 즈려밟고 가시옵소서",
+   "choices": {
+    "r0_m4izug": "떠나는 임을 원망하지 않고 축복함",
+    "r1_89af5w": "사뿐히 즈려밟고 가시옵소서"
+   },
+   "discuss": false,
+   "reason": ""
+  },
+  {
+   "question": "q1",
+   "answer": 3,
+   "read": "화자는 슬프다. 영변에 약산 진달래꽃",
+   "choices": {
+    "r0_m4izug": "슬프다고만 씀(태도가 드러나지 않음)",
+    "r1_89af5w": "태도와 관련 없는 시구를 씀"
+   },
+   "discuss": false,
+   "reason": ""
+  },
+  {
+   "question": "q1",
+   "answer": 4,
+   "read": "임이 떠나서 기쁜 마음이다. '말없이 고이 보내 드리우리다'에서 알 수 있다.",
+   "choices": {
+    "r0_m4izug": "이별을 기뻐한다고 씀",
+    "r1_89af5w": "말없이 고이 보내 드리우리다"
+   },
+   "discuss": true,
+   "reason": "태도는 틀렸지만 근거 시구는 기준 문구와 같음. 근거 점수를 줄지 판단 필요"
+  },
+  {
+   "question": "q1",
+   "answer": 5,
+   "read": "슬픔을 참고 견딘다.",
+   "choices": {
+    "r0_m4izug": "슬픔을 참고 견딤(인고)",
+    "r1_89af5w": "미작성"
+   },
+   "discuss": false,
+   "reason": ""
+  },
+  {
+   "question": "q1",
+   "answer": 6,
+   "read": "",
+   "choices": {
+    "r0_m4izug": "미작성",
+    "r1_89af5w": "미작성"
+   },
+   "discuss": false,
+   "reason": ""
+  },
+  {
+   "question": "q2",
+   "answer": 1,
+   "read": "I am going to visit my grandmother.",
+   "choices": {
+    "r0_s1cnpr": "be going to + 동사원형을 바르게 씀",
+    "r1_md6lb5": "주말 계획이 드러남",
+    "r2_2dkisc": "철자·대문자·마침표가 정확함"
+   },
+   "discuss": false,
+   "reason": ""
+  },
+  {
+   "question": "q2",
+   "answer": 2,
+   "read": "I'm going to play socer with my freinds.",
+   "choices": {
+    "r0_s1cnpr": "be going to + 동사원형을 바르게 씀",
+    "r1_md6lb5": "주말 계획이 드러남",
+    "r2_2dkisc": "철자 오류가 있음"
+   },
+   "discuss": false,
+   "reason": ""
+  },
+  {
+   "question": "q2",
+   "answer": 3,
+   "read": "I going to watch a movie.",
+   "choices": {
+    "r0_s1cnpr": "be동사가 빠짐 (I going to …)",
+    "r1_md6lb5": "주말 계획이 드러남",
+    "r2_2dkisc": "철자·대문자·마침표가 정확함"
+   },
+   "discuss": false,
+   "reason": ""
+  },
+  {
+   "question": "q2",
+   "answer": 4,
+   "read": "I am going to watching TV.",
+   "choices": {
+    "r0_s1cnpr": "going to 뒤에 -ing를 씀 (going to watching)",
+    "r1_md6lb5": "주말 계획이 드러남",
+    "r2_2dkisc": "철자·대문자·마침표가 정확함"
+   },
+   "discuss": false,
+   "reason": ""
+  },
+  {
+   "question": "q2",
+   "answer": 5,
+   "read": "",
+   "choices": {
+    "r0_s1cnpr": "미작성",
+    "r1_md6lb5": "미작성",
+    "r2_2dkisc": "미작성"
+   },
+   "discuss": false,
+   "reason": ""
+  },
+  {
+   "question": "q2",
+   "answer": 6,
+   "read": "",
+   "choices": {
+    "r0_s1cnpr": "미작성",
+    "r1_md6lb5": "미작성",
+    "r2_2dkisc": "미작성"
+   },
+   "discuss": false,
+   "reason": ""
+  },
+  {
+   "question": "q3",
+   "answer": 1,
+   "read": "3x − 6 = x + 4 / 3x − x = 4 + 6 / 2x = 10 / ∴ x = 5",
+   "choices": {
+    "r0_6ruqg4": "3x − 6 = x + 4",
+    "r1_ryhwvi": "2x = 10",
+    "r2_h0uzc8": "x = 5"
+   },
+   "discuss": false,
+   "reason": ""
+  },
+  {
+   "question": "q3",
+   "answer": 2,
+   "read": "",
+   "choices": {
+    "r0_6ruqg4": "미작성",
+    "r1_ryhwvi": "미작성",
+    "r2_h0uzc8": "미작성"
+   },
+   "discuss": false,
+   "reason": ""
+  },
+  {
+   "question": "q3",
+   "answer": 3,
+   "read": "3x − 6 = x + 4 / 3x + x = 4 − 6 / 4x = −2 / x = −1/2",
+   "choices": {
+    "r0_6ruqg4": "3x − 6 = x + 4",
+    "r1_ryhwvi": "이항할 때 부호를 바꾸지 않음",
+    "r2_h0uzc8": "해가 틀림"
+   },
+   "discuss": false,
+   "reason": ""
+  },
+  {
+   "question": "q3",
+   "answer": 4,
+   "read": "x = 5",
+   "choices": {
+    "r0_6ruqg4": "미작성",
+    "r1_ryhwvi": "풀이 과정이 없음",
+    "r2_h0uzc8": "x = 5"
+   },
+   "discuss": true,
+   "reason": "풀이 과정 없이 답만 씀. 답만 맞은 경우의 처리 확인 필요"
+  },
+  {
+   "question": "q3",
+   "answer": 5,
+   "read": "3x − 6 = x + 4 / 2x = 10 / x = 5",
+   "choices": {
+    "r0_6ruqg4": "3x − 6 = x + 4",
+    "r1_ryhwvi": "2x = 10",
+    "r2_h0uzc8": "x = 5"
+   },
+   "discuss": false,
+   "reason": ""
+  },
+  {
+   "question": "q3",
+   "answer": 6,
+   "read": "3x − 6 = x + 4 / 2x = 10 / x = 20",
+   "choices": {
+    "r0_6ruqg4": "3x − 6 = x + 4",
+    "r1_ryhwvi": "2x = 10",
+    "r2_h0uzc8": "해가 틀림"
+   },
+   "discuss": false,
+   "reason": "계산 실수(10÷2)"
+  }
+ ],
+ "note": "체험용: Claude가 체험 답안 PDF만 보고 채점한 결과"
+}
