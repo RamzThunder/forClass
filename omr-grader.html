@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="aanah:version" content="2.7.1">
+<meta name="aanah:version" content="2.8.0">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>OMR 서술형 채점 도구 템플릿</title>
 <style>
@@ -100,6 +100,16 @@ body.offlineQuestionActive .side > #offlineQuestionNote{display:block!important}
 .settingsToolSection{border:1px solid var(--line);border-radius:8px;background:#fbfcfe;padding:12px;margin-top:12px}
 .settingsToolSection:first-of-type{margin-top:0}
 .settingsToolTitle{margin:0 0 8px;font-size:15px;font-weight:900}
+.aiNotice{margin:8px 0;padding:8px 10px;border:1px solid #f0d9a8;border-radius:8px;background:#fffaf0;color:#7a5200}
+.aiPreview{margin-top:8px;max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.aiPreview:empty{display:none}
+.aiPreview table{width:100%;border-collapse:collapse;font-size:12px}
+.aiPreview th,.aiPreview td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.aiPreview th{position:sticky;top:0;background:#f8fafc;font-weight:900;white-space:nowrap}
+.aiPreview tr.diff td{background:#fff6f5}
+.aiPreview tr.same td.aiScoreCell{color:#1f7a45}
+.aiPreview .aiRead{color:#41506a;max-width:260px;white-space:pre-wrap}
+.aiPreview .aiWarn{color:#b42318;font-weight:800}
 .btn.primary,.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.flag.on{background:#9a5b13;border-color:#9a5b13;color:#fff}
 .btn.danger{color:var(--danger);border-color:#e9c7c4;background:#fff7f6}
@@ -966,7 +976,7 @@ textarea{min-height:72px;resize:vertical}
       <div class="titleCluster">
         <a class="backBtn" href="index.html" aria-label="도구 목록으로 돌아가기" title="도구 목록으로 돌아가기">‹</a>
         <div class="titleMain">
-          <div class="titleLine"><h1 id="appTitleText">OMR 서술형 채점 도구 템플릿</h1><span class="appVersion" id="appVersionText">v2.7.1</span><a class="demoBadge hidden" id="demoBadge" href="omr-grader.html" title="체험을 끝내고 실제 채점 화면으로 갑니다. 체험에서 한 채점은 남지 않습니다.">체험 모드 · 나가기</a></div>
+          <div class="titleLine"><h1 id="appTitleText">OMR 서술형 채점 도구 템플릿</h1><span class="appVersion" id="appVersionText">v2.8.0</span><a class="demoBadge hidden" id="demoBadge" href="omr-grader.html" title="체험을 끝내고 실제 채점 화면으로 갑니다. 체험에서 한 채점은 남지 않습니다.">체험 모드 · 나가기</a></div>
           <div class="meta" id="fileMeta">PDF를 불러오면 문항별 답란 영역만 크게 표시됩니다.</div>
         </div>
       </div>
@@ -1673,6 +1683,30 @@ textarea{min-height:72px;resize:vertical}
             <button class="btn mini danger" id="clearExternalScoresBtn" type="button">외부 점수 지우기</button>
           </div>
           <div class="statusLine" id="externalScoreStatus" style="margin-top:8px">현재 외부 점수 없음</div>
+        </div>
+        <div class="settingsToolSection" id="aiGradingSection">
+          <h3 class="settingsToolTitle">AI 채점 도우미</h3>
+          <div class="statusLine">이름을 빼고 문항별 답란만 모아 ZIP으로 내보냅니다. ZIP을 ChatGPT·Gemini·Claude 같은 AI에 올리고 <b>"안에 있는 AI_INSTRUCTIONS.md대로 채점해 줘"</b>라고 하세요. AI가 돌려준 결과를 아래에 붙여 넣으면 지금 점수와 먼저 비교해 보여 주고, 원하면 문구만 미리 눌러 둡니다. 채점 완료는 선생님이 확인하며 누릅니다.</div>
+          <div class="statusLine aiNotice">학생 손글씨와 답안 내용이 AI 서비스로 전송됩니다. 학교·교육청 지침을 먼저 확인하고, 답란 안에 이름을 쓴 학생이 없는지 확인하세요.</div>
+          <label class="checkField"><input id="aiExportCompletedInput" type="checkbox" checked> 이미 채점 완료한 답안도 포함</label>
+          <div class="compactBtns" style="justify-content:flex-start">
+            <button class="btn mini primary" id="aiExportBtn" type="button">AI 채점용 내보내기</button>
+          </div>
+          <label class="field" style="margin-top:10px">
+            <span class="label">AI 채점 결과</span>
+            <textarea id="aiResultInput" placeholder="AI가 돌려준 답(JSON)을 그대로 붙여 넣으세요. 여러 번에 나눠 받았으면 이어 붙여도 됩니다."></textarea>
+          </label>
+          <div class="compactBtns" style="justify-content:flex-start">
+            <label class="btn mini" style="cursor:pointer">결과 파일 열기<input id="aiResultFileInput" type="file" accept=".json,.txt,.md,application/json,text/plain" class="hidden"></label>
+            <button class="btn mini primary" id="aiCompareBtn" type="button">결과 확인·비교</button>
+            <button class="btn mini hidden" id="aiCompareCsvBtn" type="button">비교표 CSV 저장</button>
+          </div>
+          <div class="statusLine" id="aiStatus" style="margin-top:6px"></div>
+          <div class="aiPreview" id="aiPreview"></div>
+          <div class="compactBtns hidden" id="aiApplyBtns" style="justify-content:flex-start;margin-top:8px">
+            <button class="btn mini primary" id="aiApplyEmptyBtn" type="button">아직 안 채점한 답안에만 넣기</button>
+            <button class="btn mini danger" id="aiApplyAllBtn" type="button">모두 AI 결과로 바꾸기</button>
+          </div>
         </div>
         <label class="field" style="display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px">
           <span>
@@ -6262,9 +6296,9 @@ function cropForPage(pageNumber, question=activeQuestion()){
   return match?.[1] || question.crop;
 }
 
-async function cropCanvasForPage(pageNumber){
+async function cropCanvasForPage(pageNumber, options={}){
   const page = await state.pdf.getPage(pageNumber);
-  const viewport = page.getViewport({scale:state.scale});
+  const viewport = page.getViewport({scale:options.scale || state.scale});
   const fullCanvas = document.createElement("canvas");
   fullCanvas.width = viewport.width;
   fullCanvas.height = viewport.height;
@@ -6272,7 +6306,7 @@ async function cropCanvasForPage(pageNumber){
   fullCtx.fillStyle = "#fff";
   fullCtx.fillRect(0, 0, fullCanvas.width, fullCanvas.height);
   await page.render({canvasContext:fullCtx, viewport}).promise;
-  const c = cropForPage(pageNumber);
+  const c = cropForPage(pageNumber, options.question || activeQuestion());
   const sx = Math.round(c.x * fullCanvas.width);
   const sy = Math.round(c.y * fullCanvas.height);
   const sw = Math.max(1, Math.round(c.w * fullCanvas.width));
@@ -9773,6 +9807,486 @@ function shareKeywordHtml(type, keyword, score){
   return `<div class="chip ${type}"><strong>${escapeHtml(labels[type])}</strong> · ${escapeHtml(signed)}점<br>${escapeHtml(keyword)}</div>`;
 }
 
+// ---------- AI 채점 도우미 (실험실) ----------
+// 이름을 뺀 문항별 답란 PDF + 채점 기준 + 지시문을 ZIP으로 내보내고, 어떤 AI든 돌려준 결과(JSON)를 불러와
+// 지금 점수와 비교한 뒤 문구만 미리 눌러 둔다. 채점 완료는 교사가 확인하며 누른다.
+const AI_RESULT_FORMAT = "omr-ai-grading-result";
+let aiParsedRows = [];
+// 채점기에 루브릭이 없는 문항에 대해 AI가 만들어 준 채점 기준 (문항 id → 루브릭)
+let aiPendingRubrics = new Map();
+
+// ZIP 안의 파일 이름은 영문으로 둔다. 한글 이름은 일부 압축 해제 도구(AI 쪽 포함)에서 깨진다.
+// 기본 항목(내용 충실성 등)에 자동으로 붙는 미작성·미해당만 있으면 아직 루브릭을 만들지 않은 것으로 본다.
+function aiHasRubric(question){
+  const defaultRejects = defaultRejectKeywordList();
+  const defaultSignatures = defaultRubric.map(item => `${item.name}|${Number(item.pt) || 0}`);
+  return (question.rubric || []).some(item =>
+    splitKeywords(item.accept).length
+    || splitKeywords(item.reject).some(keyword => !defaultRejects.includes(keyword))
+    || !defaultSignatures.includes(`${String(item.name || "").trim()}|${Number(item.pt) || 0}`));
+}
+
+function aiFileLabel(question){
+  return String(question.id || "q").replace(/[^A-Za-z0-9_-]/g, "_");
+}
+
+function aiRubricPayload(){
+  return {
+    exam:state.appTitle,
+    note:"answer는 답안 번호입니다. 학생 이름은 들어 있지 않습니다.",
+    questions:state.questions.map(question => ({
+      question:question.id,
+      label:question.label,
+      maxScore:questionMaxScore(question),
+      pdf:`${aiFileLabel(question)}.pdf`,
+      exampleAnswer:question.exampleAnswer || "",
+      // 채점기에 루브릭을 아직 만들지 않은 문항은 AI가 함께 받은 채점 기준 파일로 항목을 만든다.
+      needsRubric:!aiHasRubric(question),
+      criteria:!aiHasRubric(question) ? [] : question.rubric.map(item => ({
+        id:item.id,
+        name:item.name,
+        type:item.type === "deduct" ? "deduct" : "score",
+        sub:item.sub || "",
+        maxScore:item.type === "deduct" ? 0 : (Number(item.maxPt) || rubricPoint(item)),
+        accept:item.type === "deduct" ? [] : splitKeywords(item.accept).map(phrase => ({phrase, score:keywordScore(item, "accept", phrase)})),
+        reject:splitKeywords(item.reject).map(phrase => ({phrase, deduct:keywordScore(item, "reject", phrase)}))
+      }))
+    }))
+  };
+}
+
+function aiInstructionsText(rubric){
+  const example = {
+    format:AI_RESULT_FORMAT,
+    version:1,
+    ...(rubric.questions.some(q => q.needsRubric) ? {rubrics:[]} : {}),
+    results:[{
+      question:rubric.questions[0]?.question || "q1",
+      answer:1,
+      read:"학생이 쓴 내용을 그대로 옮겨 적기",
+      choices:Object.fromEntries((rubric.questions[0]?.criteria || []).filter(c => c.type === "score").map(c => [c.id, c.accept[0]?.phrase || c.reject[0]?.phrase || ""])),
+      discuss:false,
+      reason:""
+    }]
+  };
+  return `# 서술형 답안 채점 요청
+
+이 ZIP에는 서술형 평가 「${rubric.exam}」의 학생 답안이 문항별 PDF로 들어 있습니다.
+
+- \`rubric.json\` (채점 기준): 문항별 채점 항목(criteria)과, 항목마다 고를 수 있는 문구
+  - accept: 점수 인정 문구 (score점)
+  - reject: 미인정 문구 (deduct만큼 감점, 0이면 0점)
+- 문항별 PDF(${rubric.questions.map(q => `\`${q.pdf}\``).join(", ")}): 한 쪽에 학생 한 명의 답란만 있습니다. 쪽 위에 「답안 003」처럼 **답안 번호**가 적혀 있습니다. 학생 이름은 없습니다.
+
+${rubric.questions.some(q => q.needsRubric) ? `## 먼저: 채점 기준 만들기
+
+rubric.json에서 needsRubric이 true인 문항(${rubric.questions.filter(q => q.needsRubric).map(q => `${q.question} ${q.label}`).join(", ")})은 채점 항목이 비어 있습니다. 교사가 이 ZIP과 함께 준 **채점 기준 파일**(hwpx, pdf, 사진 등)을 읽고, 그 문항의 채점 항목을 먼저 만드세요.
+
+- 채점 기준 파일에 있는 요소·배점을 그대로 항목(criteria)으로 옮기세요. 없는 기준을 지어내지 마세요.
+- 항목마다 accept(점수 인정 문구와 점수)와 reject(미인정 문구, 감점 0)를 정하세요. 부분 점수가 있으면 accept에 낮은 점수 문구로 넣으세요.
+- reject에는 항상 "미작성"을 넣으세요.
+- 만든 기준은 결과 JSON의 rubrics에 넣고, 그 문항의 choices 키는 항목 id 대신 **항목 이름(name)**을 쓰세요.
+- 채점 기준 파일을 받지 못했다면 채점하지 말고, 채점 기준 파일이 필요하다고 답하세요.
+
+` : ""}## 할 일
+
+모든 PDF의 모든 쪽을 빠짐없이 채점하세요. 각 쪽마다, 그 문항의 채점 항목(type이 "score"인 것)마다 학생 답안에 가장 맞는 문구를 **하나** 고르세요.
+
+1. 문구는 rubric.json의 accept나 reject에 있는 것을 **글자 그대로** 쓰세요. 새 문구를 만들거나 고쳐 쓰지 마세요.
+2. 답란이 비어 있거나 그 항목에 대한 내용이 없으면 reject의 "미작성"(또는 "미해당")을 고르세요.
+3. type이 "deduct"인 감점 항목은 해당될 때만 고르고, 아니면 choices에 넣지 마세요.
+4. 글씨를 읽기 어렵거나 판단이 애매하면, 가장 가까운 문구를 고른 뒤 discuss를 true로 하고 reason에 이유를 짧게 쓰세요. 이 표시는 교사가 직접 다시 봅니다.
+5. read에는 학생이 쓴 내용을 읽은 그대로 옮겨 적으세요. 교사가 글씨를 제대로 읽었는지 확인하는 데 씁니다. 틀린 맞춤법도 고치지 마세요.
+6. 채점 기준에 exampleAnswer(모범 답안)가 있으면 참고하세요.
+
+## 돌려줄 형식
+
+설명 없이 아래 형식의 JSON 하나만 코드 블록으로 답하세요. 답안이 많아 한 번에 다 못 쓰면 나눠서 답해도 됩니다. 나눌 때도 형식은 같게 하세요.
+
+- question: rubric.json의 question 값 (예: "${rubric.questions[0]?.question || "q1"}")
+- answer: 쪽 위에 적힌 답안 번호 (숫자)
+- choices: { 항목 id: 고른 문구 }${rubric.questions.some(q => q.needsRubric) ? `
+- rubrics: 위에서 만든 채점 기준 (needsRubric 문항만). 예:
+  \`{"question":"q1","criteria":[{"name":"핵심 개념","maxScore":3,"accept":[{"phrase":"핵심 개념을 정확히 씀","score":3},{"phrase":"일부만 씀","score":1}],"reject":[{"phrase":"미작성","deduct":0}]}]}\`` : ""}
+
+\`\`\`json
+${JSON.stringify(example, null, 2)}
+\`\`\`
+`;
+}
+
+async function aiAnswerPdfBlob(question, pages, onProgress){
+  let pdf = null;
+  for(let index = 0; index < pages.length; index++){
+    const base = pages[index];
+    onProgress?.(index, pages.length);
+    const crop = await cropCanvasForPage(pageWithStudentCropSide(base, question.id), {question, scale:2});
+    const maxWidth = 1400;
+    const ratio = Math.min(1, maxWidth / crop.width);
+    const width = Math.round(crop.width * ratio);
+    const height = Math.round(crop.height * ratio);
+    const header = 64;
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height + header;
+    const ctx = canvas.getContext("2d", {alpha:false});
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#111";
+    ctx.font = "bold 34px system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`답안 ${String(studentIndexForPage(base)).padStart(3, "0")} · ${question.label}`, 16, header / 2);
+    ctx.fillStyle = "#999";
+    ctx.fillRect(0, header - 2, width, 2);
+    ctx.drawImage(crop, 0, 0, crop.width, crop.height, 0, header, width, height);
+    const orientation = canvas.width >= canvas.height ? "landscape" : "portrait";
+    if(!pdf) pdf = new jsPDF({unit:"px", format:[canvas.width, canvas.height], orientation, hotfixes:["px_scaling"]});
+    else pdf.addPage([canvas.width, canvas.height], orientation);
+    pdf.addImage(canvas.toDataURL("image/jpeg", 0.82), "JPEG", 0, 0, canvas.width, canvas.height);
+  }
+  return pdf.output("blob");
+}
+
+async function exportForAiGrading(){
+  if(!state.pdf){
+    showToast("PDF를 먼저 불러오세요.");
+    return;
+  }
+  const status = $("aiStatus");
+  const includeCompleted = $("aiExportCompletedInput")?.checked !== false;
+  const allPages = baseProgressPages();
+  const rubric = aiRubricPayload();
+  const zip = new JSZip();
+  let total = 0;
+  const btn = $("aiExportBtn");
+  if(btn) btn.disabled = true;
+  try{
+    for(const question of state.questions){
+      const pages = includeCompleted ? allPages : allPages.filter(page => !isQuestionCompletedOnPage(page, question));
+      if(!pages.length) continue;
+      const blob = await aiAnswerPdfBlob(question, pages, (done, count) => {
+        if(status) status.textContent = `${question.label} 답란 만드는 중: ${done + 1}/${count}`;
+      });
+      zip.file(`${aiFileLabel(question)}.pdf`, blob);
+      total += pages.length;
+    }
+    if(!total){
+      if(status) status.textContent = "내보낼 답안이 없습니다. 「이미 채점 완료한 답안도 포함」을 켜 보세요.";
+      return;
+    }
+    zip.file("rubric.json", JSON.stringify(rubric, null, 2));
+    zip.file("AI_INSTRUCTIONS.md", aiInstructionsText(rubric));
+    const blob = await zip.generateAsync({type:"blob"});
+    downloadBlob(`${safeFileName(state.appTitle)}_AI채점용_${dateStamp()}.zip`, "application/zip", blob);
+    if(status) status.textContent = `AI 채점용 ZIP을 저장했습니다 (문항 ${state.questions.length}개, 답안 ${total}건${state.activeClass ? ` · ${state.activeClass}만` : ""}). 학생 이름은 들어 있지 않습니다.`;
+  }catch(err){
+    console.error(err);
+    if(status) status.textContent = `내보내기에 실패했습니다: ${err.message}`;
+  }finally{
+    if(btn) btn.disabled = false;
+  }
+}
+
+// AI 답에서 JSON을 꺼낸다. 코드 블록이 여러 개면(나눠 답한 경우) 결과를 모두 합친다.
+function parseAiResultText(text){
+  const raw = String(text || "").trim();
+  const chunks = [];
+  const fence = /```(?:json)?\s*([\s\S]*?)```/gi;
+  let match;
+  while((match = fence.exec(raw))) chunks.push(match[1]);
+  if(!chunks.length) chunks.push(raw);
+  const results = [];
+  const rubrics = [];
+  const errors = [];
+  chunks.forEach(chunk => {
+    let data = null;
+    try{ data = JSON.parse(chunk); }
+    catch{
+      const start = chunk.indexOf("{"), end = chunk.lastIndexOf("}");
+      if(start >= 0 && end > start){
+        try{ data = JSON.parse(chunk.slice(start, end + 1)); }catch(err){ errors.push(err.message); }
+      }else errors.push("JSON을 찾지 못했습니다.");
+    }
+    if(!data) return;
+    const list = Array.isArray(data) ? data : Array.isArray(data.results) ? data.results : [];
+    results.push(...list.filter(item => item && typeof item === "object"));
+    if(Array.isArray(data.rubrics)) rubrics.push(...data.rubrics.filter(item => item && typeof item === "object"));
+  });
+  return {results, rubrics, errors};
+}
+
+function aiNormalize(text){
+  return String(text ?? "").toLowerCase().replace(/[\s.,·:;'"“”‘’`()\[\]{}<>「」『』…~!?\-_/]/g, "");
+}
+
+function aiBigrams(text){
+  const set = new Map();
+  for(let i = 0; i < text.length - 1; i++){
+    const gram = text.slice(i, i + 2);
+    set.set(gram, (set.get(gram) || 0) + 1);
+  }
+  return set;
+}
+
+function aiSimilarity(a, b){
+  if(!a || !b) return 0;
+  if(a === b) return 1;
+  if(a.length < 2 || b.length < 2) return 0;
+  const x = aiBigrams(a), y = aiBigrams(b);
+  let overlap = 0;
+  x.forEach((count, gram) => { overlap += Math.min(count, y.get(gram) || 0); });
+  return (2 * overlap) / (a.length - 1 + b.length - 1);
+}
+
+// AI가 고른 문구를 루브릭 문구에 맞춘다. 글자 그대로 → 공백·문장부호 무시 → 포함 → 비슷한 정도 순.
+function aiMatchPhrase(item, choice){
+  const wanted = aiNormalize(choice);
+  if(!wanted) return null;
+  const options = [
+    ...(item.type === "deduct" ? [] : splitKeywords(item.accept).map(phrase => ({type:"accept", phrase}))),
+    ...splitKeywords(item.reject).map(phrase => ({type:"reject", phrase}))
+  ];
+  const exact = options.find(option => option.phrase === String(choice).trim()) || options.find(option => aiNormalize(option.phrase) === wanted);
+  if(exact) return exact;
+  const contains = options.filter(option => {
+    const phrase = aiNormalize(option.phrase);
+    return phrase.length >= 2 && (phrase.includes(wanted) || wanted.includes(phrase));
+  });
+  if(contains.length === 1) return contains[0];
+  let best = null, bestScore = 0;
+  options.forEach(option => {
+    const score = aiSimilarity(aiNormalize(option.phrase), wanted);
+    if(score > bestScore){ best = option; bestScore = score; }
+  });
+  return bestScore >= 0.6 ? best : null;
+}
+
+// AI가 만든 채점 기준을 채점기 루브릭 형식으로 바꾼다.
+function aiRubricFromAi(entry){
+  const criteria = Array.isArray(entry?.criteria) ? entry.criteria : [];
+  const phraseList = list => (Array.isArray(list) ? list : [])
+    .map(item => typeof item === "string" ? {phrase:item} : item)
+    .filter(item => String(item?.phrase ?? "").trim());
+  return normalizeRubric(criteria.map(item => {
+    const pt = nonNegativeNumber(item.maxScore ?? item.points ?? item.pt ?? 0);
+    const accept = phraseList(item.accept);
+    const reject = phraseList(item.reject);
+    return {
+      name:String(item.name || "").trim(),
+      pt, maxPt:pt,
+      accept:accept.map(a => String(a.phrase).trim()).join("\n"),
+      acceptScores:Object.fromEntries(accept.map(a => [String(a.phrase).trim(), nonNegativeNumber(a.score ?? pt)])),
+      reject:reject.map(r => String(r.phrase).trim()).join("\n"),
+      rejectScores:Object.fromEntries(reject.map(r => [String(r.phrase).trim(), nonNegativeNumber(r.deduct ?? 0)]))
+    };
+  }).filter(item => item.name));
+}
+
+function aiRubricFor(question){
+  return aiPendingRubrics.get(question.id) || question.rubric;
+}
+
+function aiFindQuestion(value){
+  const key = String(value ?? "").trim();
+  if(!key) return null;
+  return state.questions.find(q => q.id === key)
+    || state.questions.find(q => aiNormalize(q.label) === aiNormalize(key))
+    || state.questions.find(q => aiNormalize(q.label).startsWith(aiNormalize(key)) || aiNormalize(key).startsWith(aiNormalize(q.label)))
+    || null;
+}
+
+function aiFindCriterion(question, key){
+  const value = String(key ?? "").trim();
+  const rubric = aiRubricFor(question);
+  return rubric.find(item => item.id === value)
+    || rubric.find(item => aiNormalize(item.name) === aiNormalize(value))
+    || null;
+}
+
+function aiBuildRows(results){
+  const studentCount = Math.max(0, ...baseProgressPages().map(page => studentIndexForPage(page)), studentIndexForPage(state.pageCount || 1));
+  const rows = [];
+  const problems = [];
+  results.forEach(entry => {
+    const question = aiFindQuestion(entry.question ?? entry.questionId ?? entry.q);
+    const index = Math.floor(Number(String(entry.answer ?? entry.answerNumber ?? entry.number ?? "").replace(/[^\d]/g, "")));
+    if(!question){ problems.push(`문항을 찾지 못함: ${entry.question}`); return; }
+    if(!(index >= 1 && index <= studentCount)){ problems.push(`${question.label} 답안 번호가 올바르지 않음: ${entry.answer}`); return; }
+    const hits = {};
+    const unmatched = [];
+    const choices = entry.choices && typeof entry.choices === "object" ? entry.choices : {};
+    Object.entries(choices).forEach(([criterionKey, value]) => {
+      const item = aiFindCriterion(question, criterionKey);
+      const picks = (Array.isArray(value) ? value : [value]).map(v => typeof v === "object" && v ? (v.phrase ?? v.choice ?? "") : v).filter(v => String(v ?? "").trim());
+      if(!item){ unmatched.push(`항목 ${criterionKey}`); return; }
+      picks.forEach(pick => {
+        const matched = aiMatchPhrase(item, pick);
+        if(!matched){ unmatched.push(`${item.name}: ${pick}`); return; }
+        hits[item.id] = hits[item.id] || {accept:[], partial:[], reject:[]};
+        if(!hits[item.id][matched.type].includes(matched.phrase)) hits[item.id][matched.type].push(matched.phrase);
+      });
+    });
+    const rubric = aiRubricFor(question);
+    const scores = Object.fromEntries(rubric.map(item => [item.id, scoreFromKeywordHits(item, hits[item.id] || {})]));
+    const missing = rubric.filter(item => item.type !== "deduct" && !hits[item.id]).map(item => item.name);
+    const page = firstPageForStudentIndex(index);
+    const rec = state.records[recordKey(page)];
+    const qrec = rec?.answers?.[question.id];
+    const graded = Boolean(qrec && (qrec.completed || Object.values(qrec.keywordHits || {}).some(h => (h.accept || []).length || (h.reject || []).length)));
+    rows.push({
+      question, index, page, hits, unmatched, missing,
+      aiScore:Math.max(0, rubricTotal(rubric, scores, question)),
+      currentScore:graded ? questionTotal(rec, question) : null,
+      completed:Boolean(qrec?.completed),
+      graded,
+      read:String(entry.read ?? entry.text ?? "").trim(),
+      discuss:Boolean(entry.discuss ?? entry.needsDiscussion),
+      reason:String(entry.reason ?? entry.note ?? "").trim()
+    });
+  });
+  // 같은 문항·답안이 두 번 오면 나중 것을 쓴다.
+  const byKey = new Map();
+  rows.forEach(row => byKey.set(`${row.question.id}:${row.index}`, row));
+  const unique = [...byKey.values()].sort((a, b) => state.questions.indexOf(a.question) - state.questions.indexOf(b.question) || a.index - b.index);
+  return {rows:unique, problems};
+}
+
+function renderAiPreview(problems=[], errors=[]){
+  const preview = $("aiPreview");
+  const status = $("aiStatus");
+  const rows = aiParsedRows;
+  const compared = rows.filter(row => row.graded);
+  const same = compared.filter(row => row.currentScore === row.aiScore).length;
+  const parts = [`AI 결과 ${rows.length}건`];
+  if(compared.length) parts.push(`이미 채점한 ${compared.length}건 중 점수 일치 ${same}건 (${Math.round(same / compared.length * 100)}%)`);
+  const fresh = rows.length - compared.length;
+  if(fresh) parts.push(`아직 안 채점한 답안 ${fresh}건`);
+  const discuss = rows.filter(row => row.discuss).length;
+  if(discuss) parts.push(`AI가 애매하다고 한 답안 ${discuss}건`);
+  const unmatchedCount = rows.reduce((sum, row) => sum + row.unmatched.length, 0);
+  if(unmatchedCount) parts.push(`맞추지 못한 문구 ${unmatchedCount}개`);
+  if(problems.length || errors.length) parts.push(`읽지 못한 결과 ${problems.length + errors.length}건`);
+  if(aiPendingRubrics.size) parts.push(`AI가 만든 채점 기준 ${aiPendingRubrics.size}문항 (아래에서 확인)`);
+  if(status) status.textContent = parts.join(" · ");
+  const body = rows.map(row => {
+    const diff = row.graded && row.currentScore !== row.aiScore;
+    const notes = [
+      row.discuss ? `<b>논의</b>${row.reason ? `: ${escapeHtml(row.reason)}` : ""}` : (row.reason ? escapeHtml(row.reason) : ""),
+      row.missing.length ? `<span class="aiWarn">고르지 않은 항목: ${escapeHtml(row.missing.join(", "))}</span>` : "",
+      row.unmatched.length ? `<span class="aiWarn">맞추지 못한 문구: ${escapeHtml(row.unmatched.join(" / "))}</span>` : ""
+    ].filter(Boolean).join("<br>");
+    return `<tr class="${diff ? "diff" : row.graded ? "same" : ""}">
+      <td>${String(row.index).padStart(3, "0")}</td>
+      <td>${escapeHtml(studentTextForPage(row.page))}</td>
+      <td>${escapeHtml(row.question.label)}</td>
+      <td class="aiRead">${escapeHtml(row.read)}</td>
+      <td class="aiScoreCell"><b>${escapeHtml(formatScore(row.aiScore))}</b></td>
+      <td>${row.graded ? `${escapeHtml(formatScore(row.currentScore))}${row.completed ? "" : " (진행 중)"}` : "—"}</td>
+      <td>${notes}</td>
+    </tr>`;
+  }).join("");
+  const problemHtml = [...errors, ...problems].map(text => `<div class="aiWarn">${escapeHtml(text)}</div>`).join("");
+  const rubricHtml = [...aiPendingRubrics].map(([id, rubric]) => {
+    const question = questionById(id);
+    const items = rubric.map(item => {
+      const accept = splitKeywords(item.accept).map(phrase => `${escapeHtml(phrase)} (+${escapeHtml(formatScore(keywordScore(item, "accept", phrase)))})`).join(" / ");
+      const reject = splitKeywords(item.reject).map(phrase => escapeHtml(phrase)).join(" / ");
+      return `<li><b>${escapeHtml(item.name)}</b> ${escapeHtml(formatScore(item.maxPt || item.pt))}점 — 인정: ${accept || "없음"}<br><span style="color:#6b7280">미인정: ${reject || "없음"}</span></li>`;
+    }).join("");
+    return `<div style="padding:8px 10px;border-bottom:1px solid var(--line)"><b>${escapeHtml(question?.label || id)} · AI가 만든 채점 기준</b> (적용하면 이 문항의 루브릭이 됩니다)<ul style="margin:6px 0 0 18px;padding:0">${items}</ul></div>`;
+  }).join("");
+  preview.innerHTML = rows.length || problemHtml || rubricHtml
+    ? `${problemHtml ? `<div style="padding:8px">${problemHtml}</div>` : ""}${rubricHtml}${rows.length ? `<table><thead><tr><th>답안</th><th>학생</th><th>문항</th><th>AI가 읽은 내용</th><th>AI 점수</th><th>현재 점수</th><th>비고</th></tr></thead><tbody>${body}</tbody></table>` : ""}`
+    : "";
+  $("aiApplyBtns")?.classList.toggle("hidden", !rows.length);
+  $("aiCompareCsvBtn")?.classList.toggle("hidden", !rows.length);
+}
+
+function compareAiResults(){
+  const {results, rubrics, errors} = parseAiResultText($("aiResultInput")?.value);
+  // 채점기에 루브릭이 없는 문항만 AI 기준을 받는다(이미 만든 루브릭은 덮지 않음).
+  aiPendingRubrics = new Map();
+  rubrics.forEach(entry => {
+    const question = aiFindQuestion(entry.question ?? entry.questionId);
+    if(!question || aiHasRubric(question)) return;
+    const rubric = aiRubricFromAi(entry);
+    if(rubric.length) aiPendingRubrics.set(question.id, rubric);
+  });
+  if(!results.length){
+    aiParsedRows = [];
+    renderAiPreview([], errors.length ? errors : ["AI 결과에서 채점 내용을 찾지 못했습니다. AI가 준 답(JSON)을 그대로 붙여 넣었는지 확인해 주세요."]);
+    return;
+  }
+  const {rows, problems} = aiBuildRows(results);
+  aiParsedRows = rows;
+  renderAiPreview(problems, errors);
+}
+
+function downloadAiCompareCsv(){
+  if(!aiParsedRows.length) return;
+  const head = ["답안","반","번호","이름","문항","AI가 읽은 내용","AI 점수","현재 점수","일치","AI 논의","AI 사유"];
+  const lines = aiParsedRows.map(row => {
+    const student = studentForPage(row.page) || {};
+    return [String(row.index).padStart(3, "0"), student.className || "", student.number || "", student.name || "", row.question.label, row.read,
+      formatScore(row.aiScore), row.graded ? formatScore(row.currentScore) : "", row.graded ? (row.currentScore === row.aiScore ? "O" : "X") : "",
+      row.discuss ? "O" : "", row.reason].map(csvCell).join(",");
+  });
+  download(`${safeFileName(state.appTitle)}_AI채점비교_${dateStamp()}.csv`, "text/csv;charset=utf-8", "﻿" + [head.map(csvCell).join(","), ...lines].join("\r\n"));
+}
+
+function applyAiResults(mode){
+  const rows = aiParsedRows.filter(row => Object.keys(row.hits).length);
+  if(!rows.length) return;
+  const targets = mode === "all" ? rows : rows.filter(row => !row.graded);
+  if(!targets.length){
+    showToast("넣을 답안이 없습니다. 모두 이미 채점한 답안이에요.");
+    return;
+  }
+  if(mode === "all"){
+    const overwrite = targets.filter(row => row.graded).length;
+    if(overwrite && !confirm(`이미 채점한 ${overwrite}건도 AI 결과로 바꿉니다. 바꾼 답안은 채점 완료가 풀려 다시 확인해야 합니다.\n\n바꾸기 전에 지금 기록을 JSON 백업 파일로 먼저 저장합니다. 계속할까요?`)) return;
+    if(overwrite) exportJson();
+  }
+  // AI가 만든 채점 기준이 있으면 먼저 그 문항 루브릭으로 넣는다. 결과의 문구는 이 루브릭 기준으로 맞춰져 있다.
+  if(aiPendingRubrics.size){
+    const labels = [...aiPendingRubrics.keys()].map(id => questionById(id)?.label || id).join(", ");
+    if(!confirm(`${labels}에 AI가 만든 채점 기준을 루브릭으로 넣습니다. 넣은 뒤에도 루브릭 편집에서 고칠 수 있어요. 계속할까요?`)) return;
+    aiPendingRubrics.forEach((rubric, id) => {
+      const question = questionById(id);
+      if(!question) return;
+      question.rubric = rubric;
+      if(!question.maxScore) question.maxScore = rubric.reduce((sum, item) => sum + (item.type === "deduct" ? 0 : (Number(item.maxPt) || Number(item.pt) || 0)), 0);
+    });
+    aiPendingRubrics = new Map();
+    updateQuestionControls();
+  }
+  targets.forEach(row => {
+    const key = recordKey(row.page);
+    ensureRecord(key);
+    const answers = state.records[key].answers;
+    const qrec = answers[row.question.id] = answers[row.question.id] || {scores:{}, memo:"", keywordHits:{}, needsDiscussion:false, completed:false, unwrittenSubs:{}, completedSubs:{}, highlights:[]};
+    qrec.keywordHits = structuredClone(row.hits);
+    qrec.scores = Object.fromEntries(row.question.rubric.map(item => [item.id, scoreFromKeywordHits(item, qrec.keywordHits[item.id] || {})]));
+    qrec.unwrittenSubs = {};
+    qrec.completedSubs = {};
+    qrec.completed = false;
+    if(row.discuss){
+      qrec.needsDiscussion = true;
+      const note = `AI: ${row.reason || "애매함"}`;
+      if(!String(qrec.memo || "").includes(note)) qrec.memo = [qrec.memo, note].filter(Boolean).join("\n");
+    }
+  });
+  persist();
+  loadRecordIntoForm();
+  renderRubric();
+  updateResults();
+  updateProgress();
+  updateClassControls();
+  updateChrome();
+  compareAiResults();
+  showToast(`AI 결과 ${targets.length}건을 넣었습니다. 답안을 넘기며 확인하고 「완료」를 눌러 주세요.`, 5000);
+}
+
 function exportJson(){
   const payload = buildJsonBackup();
   download(`${safeFileName(state.appTitle)}_백업_${dateStamp()}.json`, "application/json;charset=utf-8", JSON.stringify(payload, null, 2));
@@ -12709,6 +13223,18 @@ els.loadRubricTextBtn.addEventListener("click", () => {
 els.applyRubricBtn.addEventListener("click", applyRubricText);
 els.exportCsvBtn.addEventListener("click", exportCsv);
 els.exportJsonBtn.addEventListener("click", exportJson);
+$("aiExportBtn")?.addEventListener("click", exportForAiGrading);
+$("aiCompareBtn")?.addEventListener("click", compareAiResults);
+$("aiCompareCsvBtn")?.addEventListener("click", downloadAiCompareCsv);
+$("aiApplyEmptyBtn")?.addEventListener("click", () => applyAiResults("empty"));
+$("aiApplyAllBtn")?.addEventListener("click", () => applyAiResults("all"));
+$("aiResultFileInput")?.addEventListener("change", async evt => {
+  const file = evt.target.files?.[0];
+  evt.target.value = "";
+  if(!file) return;
+  $("aiResultInput").value = await file.text();
+  compareAiResults();
+});
 els.importJsonBtn.addEventListener("click", () => els.jsonInput.click());
 els.chooseSaveDirectoryBtn.addEventListener("click", chooseSaveDirectory);
 els.clearSaveDirectoryBtn.addEventListener("click", () => {
