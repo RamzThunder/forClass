@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="aanah:version" content="2.10.0">
+<meta name="aanah:version" content="2.10.1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>OMR 서술형 채점 도구 템플릿</title>
 <style>
@@ -979,7 +979,7 @@ textarea{min-height:72px;resize:vertical}
       <div class="titleCluster">
         <a class="backBtn" href="index.html" aria-label="도구 목록으로 돌아가기" title="도구 목록으로 돌아가기">‹</a>
         <div class="titleMain">
-          <div class="titleLine"><h1 id="appTitleText">OMR 서술형 채점 도구 템플릿</h1><span class="appVersion" id="appVersionText">v2.10.0</span><a class="demoBadge hidden" id="demoBadge" href="omr-grader.html" title="체험을 끝내고 실제 채점 화면으로 갑니다. 체험에서 한 채점은 남지 않습니다.">체험 모드 · 나가기</a></div>
+          <div class="titleLine"><h1 id="appTitleText">OMR 서술형 채점 도구 템플릿</h1><span class="appVersion" id="appVersionText">v2.10.1</span><a class="demoBadge hidden" id="demoBadge" href="omr-grader.html" title="체험을 끝내고 실제 채점 화면으로 갑니다. 체험에서 한 채점은 남지 않습니다.">체험 모드 · 나가기</a></div>
           <div class="meta" id="fileMeta">PDF를 불러오면 문항별 답란 영역만 크게 표시됩니다.</div>
         </div>
       </div>
@@ -9919,14 +9919,21 @@ ${(rubric.files || []).map((f, i) => `${i + 1}. \`${f.file}\` — ${f.label}, �
 
 ## 할 일
 
-각 PDF의 모든 쪽을 빠짐없이 채점하세요. 각 쪽마다, 그 문항의 채점 항목(type이 "score"인 것)마다 학생 답안에 가장 맞는 문구를 **하나** 고르세요.
+각 PDF의 모든 쪽을 빠짐없이 채점하세요. 각 쪽마다, 그 문항의 채점 항목(type이 "score"인 것)마다 학생 답안에 해당하는 문구를 고르세요.
 
-1. 문구는 rubric.json의 accept나 reject에 있는 것을 **글자 그대로** 쓰세요. 새 문구를 만들거나 고쳐 쓰지 마세요.
-2. 답란이 비어 있거나 그 항목에 대한 내용이 없으면 reject의 "미작성"(또는 "미해당")을 고르세요.
-3. type이 "deduct"인 감점 항목은 해당될 때만 고르고, 아니면 choices에 넣지 마세요.
-4. 글씨를 읽기 어렵거나 판단이 애매하면, 가장 가까운 문구를 고른 뒤 discuss를 true로 하고 reason에 이유를 짧게 쓰세요. 이 표시는 교사가 직접 다시 봅니다.
-5. read에는 학생이 쓴 내용을 읽은 그대로 옮겨 적으세요. 교사가 글씨를 제대로 읽었는지 확인하는 데 씁니다. 틀린 맞춤법도 고치지 마세요.
-6. 채점 기준에 exampleAnswer(모범 답안)가 있으면 참고하세요.
+**점수 계산 방식** (채점 프로그램이 자동으로 계산합니다. 직접 계산하지 마세요)
+- 한 항목에서 accept 문구를 **여러 개** 고를 수 있습니다. 점수는 고른 문구의 score를 더하되, 그 항목의 maxScore를 넘지 않습니다. 예: 기호를 찾음(1점) + 고친 내용이 맞음(1점) → 두 문구를 모두 고르면 2점.
+- score 항목의 reject 중 deduct가 1 이상인 문구는 그 항목 안의 감점입니다. accept 문구와 함께 고르면 차감됩니다(0점 아래로는 내려가지 않음). 예: 의도는 맞음(2점) + 대상이 드러나지 않음(감점 1) → 1점.
+- type이 "deduct"인 감점 항목은 해당하는 사유를 **모두** 고르면 사유마다 감점됩니다. 교사가 준 채점 기준에 감점 상한이 있으면 그에 맞게 고르세요.
+
+1. 문구는 rubric.json의 accept나 reject에 있는 것을 **글자 그대로** 쓰세요. 새 문구를 만들거나 고쳐 쓰지 마세요. 문구가 하나면 문자열, 여러 개면 배열로 쓰세요.
+2. 같은 내용을 다르게 표현한 문구(동의 표현)는 하나만 고르세요. 서로 다른 요소를 만족할 때만 여러 개를 고릅니다.
+3. 답란이 비어 있거나 그 항목에 대한 내용이 없으면 reject의 "미작성"(또는 "미해당")을 고르세요.
+4. type이 "deduct"인 감점 항목은 해당될 때만 넣고, 아니면 choices에 넣지 마세요.
+5. 판단이 정말 애매하거나 글씨를 읽기 어려울 때만 discuss를 true로 하고 reason에 이유를 짧게 쓰세요. 교사가 다시 볼 답안을 고르는 표시이므로 꼭 필요한 답안에만 쓰세요(보통 전체의 20% 이하). read를 줄여 적었다는 이유만으로는 표시하지 마세요.
+6. 채점 기준(rubric.json)과 교사가 준 채점 기준 파일이 서로 다르면, 임의로 정하지 말고 discuss로 표시하고 reason에 어느 쪽을 따랐는지 쓰세요.
+7. read에는 학생이 쓴 내용을 읽은 그대로 옮겨 적으세요. 교사가 글씨를 제대로 읽었는지 확인하는 데 씁니다. 틀린 맞춤법도 고치지 마세요.
+8. 채점 기준에 exampleAnswer(모범 답안)가 있으면 참고하세요.
 
 ## 돌려줄 형식
 
