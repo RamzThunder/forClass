@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="aanah:version" content="1.10.0">
+<meta name="aanah:version" content="1.10.1">
 <title>말하기 채점표 템플릿</title>
 <style>
   :root{
@@ -28,7 +28,12 @@
   input,textarea,select{font-family:inherit}
 
   .wrap{max-width:1180px;margin:0 auto;padding:18px 20px 60px}
-  header.top{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding-bottom:14px;border-bottom:2px solid var(--ink);margin-bottom:18px}
+  header/* 평가 도구 모음으로 돌아가기: 세 채점 도구가 같은 모양을 쓴다 */
+.toolHomeLink{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:5px 13px 5px 10px;color:var(--accent);font-size:13px;font-weight:700;line-height:1.4;text-decoration:none;white-space:nowrap}
+.toolHomeLink:hover{border-color:var(--accent);background:#eaf3ee}
+.toolHomeArrow{font-size:18px;font-weight:800;line-height:1;margin-top:-2px}
+.top .toolHomeLink{align-self:center}
+.top{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding-bottom:14px;border-bottom:2px solid var(--ink);margin-bottom:18px}
   header.top h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
   header.top .sub{color:var(--muted);font-size:13px}
   header.top .spacer{flex:1}
@@ -444,8 +449,9 @@
 <body>
 <div class="wrap">
   <header class="top">
+    <a class="toolHomeLink" href="index.html" title="평가 도구 모음으로 돌아가기"><span class="toolHomeArrow" aria-hidden="true">‹</span><span class="toolHomeLabel">평가 도구 모음</span></a>
     <h1 id="appTitle">말하기 채점표 템플릿</h1>
-    <span class="sub" id="appVersion">v1.10.0</span>
+    <span class="sub" id="appVersion">v1.10.1</span>
     <span class="sub">충족한 항목을 체크하면 점수가 합산 — 한 명씩 집중 채점</span>
     <span class="spacer"></span>
     <span class="savestatus" id="saveStatus" title="브라우저에 자동 저장됩니다">저장 대기 중</span>

@@ -47,6 +47,11 @@
     .wrap{max-width:1520px;margin:0 auto;padding:10px 20px}
     h1{margin:0;font-size:24px;line-height:1.2}
     .sub{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.45}
+    /* 평가 도구 모음으로 돌아가기: 세 채점 도구가 같은 모양을 쓴다 */
+    .toolHomeLink{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:5px 13px 5px 10px;color:var(--blue);font-size:13px;font-weight:700;line-height:1.4;text-decoration:none;white-space:nowrap}
+    .toolHomeLink:hover{border-color:var(--blue);background:var(--soft)}
+    .toolHomeArrow{font-size:18px;font-weight:800;line-height:1;margin-top:-2px}
+    .headerMain .toolHomeLink{margin-bottom:8px}
     .headerMain{
       display:flex;
       align-items:flex-end;
@@ -1002,6 +1007,7 @@
   <div class="wrap">
     <div class="headerMain">
       <div>
+        <a class="toolHomeLink" href="index.html" title="평가 도구 모음으로 돌아가기"><span class="toolHomeArrow" aria-hidden="true">‹</span><span class="toolHomeLabel">평가 도구 모음</span></a>
         <h1>글쓰기 채점표 템플릿</h1>
         <div class="sub">
           브라우저에만 저장되는 글쓰기 채점용 페이지

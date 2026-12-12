@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="aanah:version" content="2.12.1">
+<meta name="aanah:version" content="2.12.2">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>OMR 서술형 채점 도구 템플릿</title>
 <style>
@@ -41,8 +41,10 @@ button{cursor:pointer}
 .titleQuestion > div{min-width:0;overflow-wrap:anywhere}
 .reviewChangesTopBtn{position:relative}
 .reviewChangesCount{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;font-weight:850;line-height:18px;text-align:center}
-.backBtn{width:40px;height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);display:grid;place-items:center;font-size:24px;font-weight:850;line-height:1;flex:0 0 auto}
-.backBtn:hover{border-color:var(--accent);color:var(--accent)}
+/* 평가 도구 모음으로 돌아가기: 세 채점 도구가 같은 모양을 쓴다 */
+.toolHomeLink{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;border:1px solid var(--line);border-radius:999px;background:#fff;padding:5px 13px 5px 10px;color:var(--accent);font-size:13px;font-weight:700;line-height:1.4;text-decoration:none;white-space:nowrap}
+.toolHomeLink:hover{border-color:var(--accent);background:#e9f4f8}
+.toolHomeArrow{font-size:18px;font-weight:800;line-height:1;margin-top:-2px}
 h1{margin:0;font-size:20px;line-height:1.25}
 .titleLine{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;min-width:0}
 .appVersion{flex:0 0 auto;color:var(--muted);font-size:11px;font-weight:800}
@@ -984,9 +986,9 @@ textarea{min-height:72px;resize:vertical}
   <main class="viewer">
     <header class="topbar">
       <div class="titleCluster">
-        <a class="backBtn" href="index.html" aria-label="도구 목록으로 돌아가기" title="도구 목록으로 돌아가기">‹</a>
+        <a class="toolHomeLink" href="index.html" title="평가 도구 모음으로 돌아가기"><span class="toolHomeArrow" aria-hidden="true">‹</span><span class="toolHomeLabel">평가 도구 모음</span></a>
         <div class="titleMain">
-          <div class="titleLine"><h1 id="appTitleText">OMR 서술형 채점 도구 템플릿</h1><span class="appVersion" id="appVersionText">v2.12.1</span><a class="demoBadge hidden" id="demoBadge" href="omr-grader.html" title="체험을 끝내고 실제 채점 화면으로 갑니다. 체험에서 한 채점은 남지 않습니다.">체험 모드 · 나가기</a></div>
+          <div class="titleLine"><h1 id="appTitleText">OMR 서술형 채점 도구 템플릿</h1><span class="appVersion" id="appVersionText">v2.12.2</span><a class="demoBadge hidden" id="demoBadge" href="omr-grader.html" title="체험을 끝내고 실제 채점 화면으로 갑니다. 체험에서 한 채점은 남지 않습니다.">체험 모드 · 나가기</a></div>
           <div class="meta" id="fileMeta">PDF를 불러오면 문항별 답란 영역만 크게 표시됩니다.</div>
         </div>
       </div>
@@ -14477,12 +14479,13 @@ function setupDemoChrome(){
   if(!DEMO) return;
   applyAppTitle();
   [$("demoBadge"), $("demoMobileBadge")].forEach(el => el?.classList.remove("hidden"));
-  // 체험은 아나! 메인에서 들어오므로 ‹ 버튼은 아나! 메인으로 돌려보낸다.
-  const back = document.querySelector(".backBtn");
+  // 체험은 아나! 메인에서 들어오므로 돌아가기 버튼은 아나! 메인으로 보낸다.
+  const back = document.querySelector(".toolHomeLink");
   if(back){
     back.href = "https://aanah.fyi/";
     back.title = "아나! 메인으로 돌아가기";
-    back.setAttribute("aria-label", "아나! 메인으로 돌아가기");
+    const label = back.querySelector(".toolHomeLabel");
+    if(label) label.textContent = "아나!로 돌아가기";
   }
   // 체험 기록이 실제 드라이브에 올라가지 않도록 로그인 길을 막는다.
   [$("driveBtn"), document.querySelector('[data-mobile-top-action="drive"]')].forEach(el => el?.classList.add("hidden"));
