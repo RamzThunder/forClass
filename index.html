@@ -67,6 +67,11 @@ a{color:inherit;text-decoration:none}
   word-break:keep-all;
 }
 
+/* 아나!로 돌아가기 */
+.aanahBack{width:min(1120px,100%);margin:0 auto;padding:18px 20px 0}
+.aanahBack a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;background:var(--panel);padding:7px 14px 7px 11px;color:var(--accent);font-size:14px;font-weight:700;line-height:1.4}
+.aanahBack a:hover{border-color:var(--accent);background:var(--accent2)}
+
 /* Tool buttons */
 .toolButtons{
   width:min(1120px,100%);
@@ -276,7 +281,7 @@ main{min-width:0}
 #rosterMessage{min-height:1.7em}
 
 @media (max-width:620px){
-  .hero{padding-top:64px}
+  .hero{padding-top:40px}
   .toolBtn{width:100%;max-width:380px}
   .rosterPanel{margin:32px auto 40px;padding:0 16px}
   .googleBtn{height:56px;font-size:18px}
@@ -292,6 +297,7 @@ main{min-width:0}
 <body>
 <div class="shell">
   <main>
+    <nav class="aanahBack" aria-label="아나!"><a href="https://aanah.fyi/"><span aria-hidden="true">‹</span> 아나!로 돌아가기</a></nav>
     <section class="hero">
       <h1 class="heroTitle">평가 도구 모음</h1>
       <p class="heroSub">지필·수행평가 채점을 한곳에서 합니다.<br>구글로 로그인하면 채점 기록이 내 드라이브에 자동 저장됩니다.</p>
