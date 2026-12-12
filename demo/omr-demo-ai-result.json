@@ -5,7 +5,7 @@
   {
    "question": "q1",
    "answer": 1,
-   "read": "화자는 이별의 슬픔을 속으로 꾹 참고 견디는 태도를 보인다. 근거 : '죽어도 아니 눈물 흘리우리다'",
+   "read": "화자는 이별의 슬픔을 참고 견디는 태도를 보인다. 근거 : '죽어도 아니 눈물 흘리우리다'",
    "choices": {
     "r0_m4izug": "슬픔을 참고 견딤(인고)",
     "r1_89af5w": "죽어도 아니 눈물 흘리우리다"
@@ -16,7 +16,7 @@
   {
    "question": "q1",
    "answer": 2,
-   "read": "떠나는 임을 원망하지 않고 오히려 축복하면서 보내준다. 사뿐히 즈려밟고 가시옵소서",
+   "read": "떠나는 임을 원망하지 않고 오히려 축복한다. 근거 : '사뿐히 즈려밟고 가시옵소서'",
    "choices": {
     "r0_m4izug": "떠나는 임을 원망하지 않고 축복함",
     "r1_89af5w": "사뿐히 즈려밟고 가시옵소서"
@@ -27,7 +27,7 @@
   {
    "question": "q1",
    "answer": 3,
-   "read": "화자는 슬프다. 영변에 약산 진달래꽃",
+   "read": "화자는 너무 슬프다. 근거 : '영변에 약산 진달래꽃'",
    "choices": {
     "r0_m4izug": "슬프다고만 씀(태도가 드러나지 않음)",
     "r1_89af5w": "태도와 관련 없는 시구를 씀"
@@ -38,7 +38,7 @@
   {
    "question": "q1",
    "answer": 4,
-   "read": "임이 떠나서 기쁜 마음이다. '말없이 고이 보내 드리우리다'에서 알 수 있다.",
+   "read": "화자는 이별을 기뻐하고 있다. 근거 : '말없이 고이 보내 드리우리다'",
    "choices": {
     "r0_m4izug": "이별을 기뻐한다고 씀",
     "r1_89af5w": "말없이 고이 보내 드리우리다"
@@ -49,7 +49,7 @@
   {
    "question": "q1",
    "answer": 5,
-   "read": "슬픔을 참고 견딘다.",
+   "read": "화자는 이별의 슬픔을 참고 견딘다.",
    "choices": {
     "r0_m4izug": "슬픔을 참고 견딤(인고)",
     "r1_89af5w": "미작성"
@@ -71,7 +71,7 @@
   {
    "question": "q2",
    "answer": 1,
-   "read": "I am going to visit my grandmother.",
+   "read": "I am going to visit my grandmother this weekend.",
    "choices": {
     "r0_s1cnpr": "be going to + 동사원형을 바르게 씀",
     "r1_md6lb5": "주말 계획이 드러남",
@@ -83,7 +83,7 @@
   {
    "question": "q2",
    "answer": 2,
-   "read": "I'm going to play socer with my freinds.",
+   "read": "I am going to play soccer with my freinds.",
    "choices": {
     "r0_s1cnpr": "be going to + 동사원형을 바르게 씀",
     "r1_md6lb5": "주말 계획이 드러남",
@@ -95,7 +95,7 @@
   {
    "question": "q2",
    "answer": 3,
-   "read": "I going to watch a movie.",
+   "read": "I going to read a book this weekend.",
    "choices": {
     "r0_s1cnpr": "be동사가 빠짐 (I going to …)",
     "r1_md6lb5": "주말 계획이 드러남",
@@ -107,7 +107,7 @@
   {
    "question": "q2",
    "answer": 4,
-   "read": "I am going to watching TV.",
+   "read": "I am going to watching a movie this weekend.",
    "choices": {
     "r0_s1cnpr": "going to 뒤에 -ing를 씀 (going to watching)",
     "r1_md6lb5": "주말 계획이 드러남",
@@ -143,7 +143,7 @@
   {
    "question": "q3",
    "answer": 1,
-   "read": "3x − 6 = x + 4 / 3x − x = 4 + 6 / 2x = 10 / ∴ x = 5",
+   "read": "3x − 6 = x + 4 / 2x = 10 / x = 5",
    "choices": {
     "r0_6ruqg4": "3x − 6 = x + 4",
     "r1_ryhwvi": "2x = 10",
